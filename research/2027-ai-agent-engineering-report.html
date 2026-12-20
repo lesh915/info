@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 AI 에이전트 엔지니어링 아틀라스 — 이슈·방법론·아키텍처·오픈소스·패러다임</title>
+<style>
+  :root {
+    --canvas: #FAF8F4;
+    --surface: #FFFFFF;
+    --surface-alt: #F3EFE8;
+    --ink: #14181F;
+    --ink-muted: #525B6B;
+    --border: #E2DDD5;
+    --border-strong: #C9C1B5;
+
+    --risk: #C2410C;
+    --risk-soft: #FFF1EB;
+    --risk-border: #F5B89E;
+
+    --teal: #0F766E;
+    --teal-soft: #EBF9F7;
+    --teal-border: #99E2D8;
+
+    --indigo: #3730A3;
+    --indigo-soft: #EEF0FF;
+    --indigo-border: #C4C7F8;
+
+    --amber: #B45309;
+    --amber-soft: #FEF6E7;
+    --amber-border: #F3CE8A;
+
+    --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --radius: 10px;
+    --shadow-sm: 0 1px 3px rgba(20, 24, 31, 0.05);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 14.5px/1.62 var(--font-sans);
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--indigo); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  /* MASTHEAD (Dark Slate Ink Band) */
+  .masthead {
+    background: var(--ink);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: #F7F5F0;
+    padding: 36px 24px 32px;
+    border-bottom: 3px solid var(--teal);
+  }
+  .masthead-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9CA6B8;
+  }
+  .eyebrow-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #7EE2D6;
+    font-weight: 700;
+  }
+  .eyebrow-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: #2DD4BF;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .masthead h1 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 3.6vw, 38px);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: #FFFFFF;
+  }
+  .masthead-lede {
+    max-width: 920px;
+    margin: 0 0 22px;
+    color: #D2D8E2;
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+  .masthead-lede strong { color: #FFFFFF; }
+
+  /* 5-KPI Telemetry Strip */
+  .telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi-tile {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 3px solid #2DD4BF;
+    border-radius: 8px;
+    padding: 13px 14px;
+    min-width: 0;
+  }
+  .kpi-tile.risk { border-top-color: #FB923C; }
+  .kpi-tile.scale { border-top-color: #818CF8; }
+  .kpi-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(45, 212, 191, 0.15);
+    color: #7EE2D6;
+    margin-bottom: 6px;
+  }
+  .kpi-tile.risk .kpi-tag { background: rgba(251, 146, 60, 0.18); color: #FDBA74; }
+  .kpi-tile.scale .kpi-tag { background: rgba(129, 140, 248, 0.2); color: #C7D2FE; }
+  .kpi-val {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-desc {
+    margin-top: 5px;
+    font-size: 12.5px;
+    color: #D2D8E2;
+    line-height: 1.4;
+  }
+  .kpi-meta {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #94A0B4;
+  }
+
+  .caveat-pill {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    background: rgba(245, 158, 11, 0.11);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #FDE68A;
+    line-height: 1.45;
+  }
+  .caveat-pill strong { color: #FFFFFF; }
+
+  /* STICKY TOP ANCHOR BAR */
+  .top-nav-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(250, 248, 244, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .top-nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .anchor-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+  .anchor-links a {
+    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .anchor-links a:hover {
+    text-decoration: none;
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .anchor-links a.active {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+  }
+
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .filter-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-right: 4px;
+  }
+  .filter-btn {
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .filter-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .filter-btn.is-active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #FFFFFF;
+  }
+
+  /* MAIN LAYOUT */
+  .atlas-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px 72px;
+  }
+
+  .atlas-section {
+    margin-bottom: 48px;
+    scroll-margin-top: 108px;
+  }
+  .atlas-section.is-hidden { display: none; }
+
+  .sec-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+  .sec-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .sec-code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--ink);
+    color: #FFFFFF;
+  }
+  .sec-code.risk { background: var(--risk); }
+  .sec-code.teal { background: var(--teal); }
+  .sec-code.indigo { background: var(--indigo); }
+  .sec-code.amber { background: var(--amber); }
+
+  .sec-header h2 {
+    margin: 0;
+    font-size: clamp(20px, 2.5vw, 26px);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .sec-sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    max-width: 680px;
+  }
+
+  /* BLUEPRINT CARDS & ASYMMETRIC GRIDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+  .card.accent-risk { border-top: 3px solid var(--risk); }
+  .card.accent-teal { border-top: 3px solid var(--teal); }
+  .card.accent-indigo { border-top: 3px solid var(--indigo); }
+  .card.accent-amber { border-top: 3px solid var(--amber); }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 4px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-sub {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin: 0 0 12px;
+  }
+
+  .grid-asym {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: start;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  /* PILLS & TAGS */
+  .pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .pill.risk { background: var(--risk-soft); color: var(--risk); border: 1px solid var(--risk-border); }
+  .pill.teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .pill.indigo { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .pill.muted { background: var(--surface-alt); color: var(--ink-muted); border: 1px solid var(--border); }
+
+  /* CALLOUTS */
+  .callout {
+    border-left: 4px solid var(--teal);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    margin-bottom: 16px;
+  }
+  .callout.risk { border-left-color: var(--risk); background: var(--risk-soft); }
+  .callout.amber { border-left-color: var(--amber); background: var(--amber-soft); }
+  .callout.indigo { border-left-color: var(--indigo); background: var(--indigo-soft); }
+  .callout strong.title { display: block; margin-bottom: 3px; color: var(--ink); }
+
+  /* SVG SCROLL WRAPPER (Anti-Clipping Mobile Invariant) */
+  .svg-frame {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+  .svg-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 6px;
+  }
+  .svg-scroll svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .scroll-hint {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  svg text {
+    font-family: var(--font-sans);
+  }
+  svg text:not([fill]) {
+    fill: var(--ink);
+  }
+  svg .mono {
+    font-family: var(--font-mono);
+  }
+
+  /* BOTTLENECK CARDS */
+  .bn-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--risk);
+    border-radius: 8px;
+    padding: 13px;
+    min-width: 0;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s, border-color .12s;
+  }
+  .bn-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(20,24,31,0.08); }
+  .bn-card.selected { border-color: var(--risk); background: var(--risk-soft); }
+  .bn-card h4 { margin: 6px 0 5px; font-size: 13.5px; line-height: 1.35; }
+  .bn-card p { margin: 0 0 8px; font-size: 12px; color: var(--ink-muted); line-height: 1.45; }
+  .bn-fix { font-size: 11.5px; font-weight: 700; color: var(--teal); }
+
+  /* 3-COLUMN HORIZON GRID */
+  .horizon-col {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    min-width: 0;
+  }
+  .horizon-col.focus {
+    border: 2px solid var(--indigo);
+    background: linear-gradient(180deg, #F7F8FF 0%, #FFFFFF 120px);
+  }
+  .horizon-col h3 { margin: 0 0 3px; font-size: 15px; }
+  .horizon-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted); margin-bottom: 12px; }
+  .trend-item {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+  }
+  .trend-item:last-child { margin-bottom: 0; }
+  .trend-item.gov {
+    background: var(--indigo-soft);
+    border-color: var(--indigo-border);
+  }
+  .trend-item strong { display: block; font-size: 13px; margin-bottom: 2px; color: var(--ink); }
+  .trend-item span { color: var(--ink-muted); line-height: 1.45; display: block; }
+  .trend-item.gov span { color: #2B2D42; }
+
+  /* 4-TIER GOVERNANCE STAIRCASE */
+  .gov-stairs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+    margin-top: 8px;
+  }
+  .gov-tier {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--teal);
+    border-radius: 8px 8px 4px 4px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .gov-tier .pill {
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+    line-height: 1.3;
+  }
+  .gov-tier:nth-child(1) { min-height: 145px; border-top-color: var(--teal); }
+  .gov-tier:nth-child(2) { min-height: 175px; border-top-color: var(--indigo); }
+  .gov-tier:nth-child(3) { min-height: 205px; border-top-color: var(--amber); }
+  .gov-tier:nth-child(4) { min-height: 235px; border-top-color: var(--risk); background: linear-gradient(180deg, #FFF7F4 0%, #FFFFFF 90px); }
+  .gov-tier h4 { margin: 4px 0 6px; font-size: 14px; }
+  .gov-tier ul { margin: 0; padding-left: 16px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
+  .gov-tier li + li { margin-top: 3px; }
+
+  /* TABLES */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 640px;
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--surface-alt);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: #FCFAF6; }
+
+  /* CAPABILITY METER BARS IN OSS TABLE */
+  .cap-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .cap-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+  .cap-dot.on { background: var(--teal); }
+  .cap-dot.ind { background: var(--indigo); }
+  .cap-dot.amb { background: var(--amber); }
+
+  /* CHECKLIST */
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .check-item {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    align-items: start;
+  }
+  .check-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .check-item h4 { margin: 0 0 4px; font-size: 14px; }
+  .check-item p { margin: 0; font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
+
+  /* COMPACT BULLETS */
+  ul.tight {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+  ul.tight li + li { margin-top: 5px; }
+  ul.tight strong { color: var(--ink); }
+
+  /* INTERACTIVE TOOLTIP */
+  #atlas-tip {
+    position: fixed;
+    pointer-events: none;
+    background: var(--ink);
+    color: #FFFFFF;
+    font-size: 12px;
+    line-height: 1.45;
+    padding: 7px 10px;
+    border-radius: 6px;
+    max-width: 290px;
+    opacity: 0;
+    transition: opacity .12s;
+    z-index: 100;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+  }
+  [data-tip] { cursor: help; }
+
+  footer.atlas-footer {
+    border-top: 2px solid var(--ink);
+    padding-top: 18px;
+    margin-top: 28px;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* RESPONSIVE BREAKPOINTS */
+  @media (max-width: 1180px) {
+    .gov-stairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gov-tier { min-height: 0 !important; }
+  }
+  @media (max-width: 1100px) {
+    .svg-scroll svg.wide-svg-md { min-width: 540px; }
+  }
+  @media (max-width: 900px) {
+    .telemetry-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-asym, .grid-2, .grid-3, .grid-5, .checklist-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 840px) {
+    .svg-scroll svg.wide-svg { min-width: 920px; }
+    .svg-scroll svg.wide-svg-md { min-width: 560px; }
+    .svg-scroll svg.wide-svg-sm { min-width: 460px; }
+    .scroll-hint { display: block; }
+  }
+  @media (max-width: 640px) {
+    .atlas-section { scroll-margin-top: 128px; }
+    .masthead { padding: 24px 16px 22px; }
+    .top-nav-inner { padding: 8px 16px; }
+    .atlas-container { padding: 20px 16px 56px; }
+    .telemetry-strip { grid-template-columns: 1fr; }
+    .gov-stairs { grid-template-columns: 1fr; }
+    .card, .svg-frame { padding: 14px; }
+  }
+  @media print {
+    .top-nav-wrap, .filter-bar, .scroll-hint { display: none !important; }
+    .atlas-section { display: block !important; break-inside: avoid; }
+    .svg-scroll svg { min-width: 0 !important; width: 100% !important; }
+    body { background: #FFFFFF; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow-row">
+      <span class="eyebrow-badge">TECHNICAL BLUEPRINT &amp; ENGINEERING ATLAS · 2027 EDITION</span>
+      <span>INTERNAL ENGINEERING REFERENCE · VERIFIED SOURCE SYNTHESIS</span>
+    </div>
+    <h1>2027 AI 에이전트 엔지니어링 리포트</h1>
+    <p class="masthead-lede">
+      <strong>핵심 명제:</strong> 가트너의 2027년 전망은 <strong>멀티에이전트 협업 확산</strong>(구현의 <code>1/3</code>, 의사결정 <code>50%</code>, 지출 <code>$67B</code>)과
+      <strong>운영·거버넌스 붕괴에 따른 대규모 정리</strong>(프로젝트 <code>40%+</code> 취소, 기업 <code>40%</code> 강등·폐기)가 동시에 일어나는 양극화(Bifurcation)를 가리킨다.
+      프롬프트 엔지니어링만으로는 2027년 프로덕션 장벽을 넘을 수 없으며, <strong>컨텍스트 엔지니어링 · 제어/실행 분리 하네스 · 격리 런타임 · 자율성 비례 거버넌스</strong>로의 전환이 필수다.
+    </p>
+
+    <div class="telemetry-strip">
+      <div class="kpi-tile">
+        <span class="kpi-tag">G1 · 확산 (2027)</span>
+        <div class="kpi-val">1/3 (33%)</div>
+        <div class="kpi-desc">서로 다른 역할의 에이전트가 협업하는 에이전틱 AI 구현 비율</div>
+        <div class="kpi-meta">5단계 진화 중 3단계 · 2025-08-26</div>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-tag">G2 · 확산 (2027)</span>
+        <div class="kpi-val">50%</div>
+        <div class="kpi-desc">AI 에이전트가 증강 또는 자동화하는 비즈니스 의사결정 비율</div>
+        <div class="kpi-meta">D&amp;A Top Predictions · 2025-06-17</div>
+      </div>
+      <div class="kpi-tile scale">
+        <span class="kpi-tag">G3 · 투자 규모 (2027)</span>
+        <div class="kpi-val">$67B</div>
+        <div class="kpi-desc">전 세계 에이전트·어시스턴트 지출 (2026년 $30B 대비 ×2.2)</div>
+        <div class="kpi-meta">전체 AI $4.05T 중 ~1.7% · 2026-11-12</div>
+      </div>
+      <div class="kpi-tile risk">
+        <span class="kpi-tag">G4 · 프로젝트 정리 (2027 말)</span>
+        <div class="kpi-val">40%+</div>
+        <div class="kpi-desc">비용·불명확한 가치·통제 부족으로 취소될 에이전틱 AI <strong>프로젝트</strong></div>
+        <div class="kpi-meta">분모: 프로젝트 · 2025-06-25</div>
+      </div>
+      <div class="kpi-tile risk">
+        <span class="kpi-tag">G5 · 운영 강등 (2027)</span>
+        <div class="kpi-val">40%</div>
+        <div class="kpi-desc">운영 사고 후 거버넌스 공백으로 자율 에이전트를 강등·폐기할 <strong>기업</strong></div>
+        <div class="kpi-meta">분모: 기업 · 2026-05-26 (G4와 별개)</div>
+      </div>
+    </div>
+
+    <div class="caveat-pill">
+      <strong>해석 주의 (Source Fidelity Caveats):</strong>
+      <span>① <b>두 개의 40% 구분:</b> G4(<code>40%+</code> 프로젝트 취소, 2025-06)와 G5(<code>40%</code> 기업 강등·폐기, 2026-05)는 시점·분모가 다른 별개 예측입니다.</span>
+      <span>② <b>$67B 맥락:</b> 2027 전체 AI 지출 <code>$4.05T</code>(인프라 <code>59%</code>)의 약 <code>1.7%</code>이며, 기존 SW 내장형 임베디드 에이전트 추정치(<code>~$380B</code>대)는 범주가 다릅니다.</span>
+      <span>③ <b>에이전트 워싱 &amp; 확인 범위:</b> 수천 개 벤더 중 실체는 약 <code>130개</code>(G6)이며, 가트너 수치는 G3 지출 전망만 공개 보도자료의 표와 대조했고, 나머지는 보도자료 제목·언론 보도로 2차 교차 검증함. 미확인 수치("기업 80% 도입")는 본문 사실에서 배제.</span>
+    </div>
+  </div>
+</header>
+
+<!-- STICKY HORIZONTAL ANCHOR & FILTER BAR -->
+<nav class="top-nav-wrap" aria-label="리포트 섹션 탐색 및 영역 필터">
+  <div class="top-nav-inner">
+    <div class="anchor-links" id="anchorLinks">
+      <a href="#sec-00" class="active">00 이슈 매트릭스</a>
+      <a href="#sec-01">01 기술적 방법론</a>
+      <a href="#sec-02">02 아키텍처</a>
+      <a href="#sec-03">03 오픈소스 동향</a>
+      <a href="#sec-04">04 기술적 패러다임</a>
+      <a href="#sec-05">05 체크리스트 · 출처</a>
+    </div>
+    <div class="filter-bar" role="group" aria-label="영역 집중 필터">
+      <span class="filter-label">FOCUS:</span>
+      <button type="button" class="filter-btn is-active" data-filter="all">전체 보기</button>
+      <button type="button" class="filter-btn" data-filter="sec-00">이슈(00)</button>
+      <button type="button" class="filter-btn" data-filter="sec-01">방법론(01)</button>
+      <button type="button" class="filter-btn" data-filter="sec-02">아키텍처(02)</button>
+      <button type="button" class="filter-btn" data-filter="sec-03">오픈소스(03)</button>
+      <button type="button" class="filter-btn" data-filter="sec-04">패러다임(04)</button>
+      <button type="button" class="filter-btn" data-filter="sec-05">근거표(05)</button>
+    </div>
+  </div>
+</nav>
+
+<main class="atlas-container">
+
+  <!-- SECTION 00: EXECUTIVE ISSUE MATRIX -->
+  <section id="sec-00" class="atlas-section">
+    <div class="sec-header">
+      <div class="sec-title-group">
+        <span class="sec-code risk">00</span>
+        <h2>2027 AI 에이전트 이슈 매트릭스: 확산과 정리의 인과 구조</h2>
+      </div>
+      <p class="sec-sub">가트너의 시장·거버넌스 경고(G1–G10)와 OWASP Agentic Top 10(<code>ASI01</code>–<code>ASI10</code>)을 5대 엔지니어링 병목으로 압축하고 4대 해결 기둥으로 연결한다.</p>
+    </div>
+
+    <!-- 5 Root Bottlenecks Interactive Cards -->
+    <div class="grid-5" id="bottleneckCards">
+      <div class="bn-card" data-bn="B1" data-tip="가트너 G10: 2030년 대외 AI 조직 80%가 비용 소진 공격(Cost-exhaustion) 직면. 토큰 폭발·무한 루프 포함.">
+        <span class="pill risk">B1 · 비용 폭증</span>
+        <h4>토큰 폭발 &amp; 비용 소진 공격</h4>
+        <p>무한 ReAct 루프·대화 이력 누적·외부 프롬프트 악용으로 단가 폭증(G4/G10).</p>
+        <div class="bn-fix">→ 컴팩션 · 예산 상한 · SGLang KV 캐시</div>
+      </div>
+      <div class="bn-card" data-bn="B2" data-tip="가트너 G6: 수천 개 벤더 중 실체 ~130개. SWE-bench Verified 오염·단일패스 벤치마크 착시 포함.">
+        <span class="pill risk">B2 · 가치/평가 착시</span>
+        <h4>불명확한 ROI &amp; 벤치마크 신기루</h4>
+        <p>실체 없는 '에이전트 워싱'(~130곳)과 단일 패스 평가 과신으로 가치 입증 실패.</p>
+        <div class="bn-fix">→ pass^k · SWE-bench Pro · 결과 과금</div>
+      </div>
+      <div class="bn-card" data-bn="B3" data-tip="2차 인용·일반화 불가: 인시던트 60%+가 상태 관리와 관련(Easton 블로그), 하위 에이전트 8~12회 왕복 후 라우팅 저하(Augment Code). 둘 다 표본·실험 조건 미확인.">
+        <span class="pill risk">B3 · 상태/협업 표류</span>
+        <h4>멀티에이전트 상태·라우팅 붕괴</h4>
+        <p>협업(1/3) 확산 속 이력 누적에 따른 라우팅 열화, 상태 손실, <code>ASI08</code> 연쇄 실패. <small>(빈도 수치는 2차 인용 — 표 05-1 참고)</small></p>
+        <div class="bn-fix">→ LangGraph 체크포인터 · 토폴로지 분리</div>
+      </div>
+      <div class="bn-card" data-bn="B4" data-tip="가트너 G8: 2028 보안 침해 25%가 에이전트 오용발. OWASP ASI02(도구)·ASI03(신원)·ASI05(RCE)·ASI10(Rogue Agents).">
+        <span class="pill risk">B4 · 신원/RCE/일탈</span>
+        <h4>비통제 머신 권한 &amp; Rogue Agents</h4>
+        <p>정적 API 키 공유(<code>ASI03</code>), 코드 실행 RCE(<code>ASI05</code>), 통제 이탈(<code>ASI10</code>)로 25% 침해 유발.</p>
+        <div class="bn-fix">→ 동적 신원 · 샌드박스 격리 · AER 자동 패치</div>
+      </div>
+      <div class="bn-card" data-bn="B5" data-tip="가트너 G7: 시맨틱 우선 시 최대 +80% 정확도 / -60% 비용. OWASP ASI01(Goal Hijack)·ASI06(Context Poisoning).">
+        <span class="pill risk">B5 · 컨텍스트 부식</span>
+        <h4>Context Rot &amp; 메모리 오염</h4>
+        <p>정리되지 않은 사일로 문서·시맨틱 부재·프롬프트 주입(<code>ASI01</code>/<code>ASI06</code>)으로 정확도 급락.</p>
+        <div class="bn-fix">→ Context Engineering · 시맨틱 지식층</div>
+      </div>
+    </div>
+
+    <!-- VISUAL 00-A: Issue-to-Pillar Causal Matrix SVG -->
+    <div class="svg-frame">
+      <div class="card-title">
+        <span>도표 00-A · 2027 실패 병목 → 가트너 정리 신호 → 4대 엔지니어링 해결 기둥 인과 매트릭스</span>
+        <span class="pill muted">SVG DIAGRAM · 1060×360</span>
+      </div>
+      <div class="card-sub">상단 5대 병목 카드(B1–B5)를 클릭하면 아래 인과 도식의 해당 병목이 강조됩니다. (OWASP Agentic Top 10 2026 매핑 포함)</div>
+      <div class="scroll-hint">← 좌우로 스크롤하여 전체 인과 도식을 확인하세요 →</div>
+      <div class="svg-scroll">
+        <svg class="wide-svg" viewBox="0 0 1060 360" role="img" aria-label="2027 AI 에이전트 5대 실패 병목과 가트너 정리 신호, 4대 엔지니어링 기둥 간 인과 매트릭스">
+          <defs>
+            <marker id="arr-risk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#C2410C"/>
+            </marker>
+            <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#0F766E"/>
+            </marker>
+          </defs>
+
+          <!-- Column Headers -->
+          <rect x="20" y="16" width="290" height="28" rx="5" fill="#FFF1EB" stroke="#F5B89E"/>
+          <text x="165" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#C2410C">ROOT BOTTLENECKS (원인 · OWASP)</text>
+
+          <rect x="390" y="16" width="260" height="28" rx="5" fill="#FEF6E7" stroke="#F3CE8A"/>
+          <text x="520" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">2027–2028 SHAKEOUT SIGNALS</text>
+
+          <rect x="730" y="16" width="310" height="28" rx="5" fill="#EBF9F7" stroke="#99E2D8"/>
+          <text x="885" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#0F766E">4 ENGINEERING PILLARS (해결 기둥)</text>
+
+          <!-- Left Column: 5 Bottlenecks -->
+          <g class="causal-node" data-bn="B1">
+            <rect x="20" y="56" width="290" height="50" rx="7" fill="#FFFFFF" stroke="#E2DDD5" stroke-width="1.5"/>
+            <rect x="20" y="56" width="5" height="50" rx="2" fill="#C2410C"/>
+            <text x="34" y="76" font-size="12.5" font-weight="700">B1. 토큰 폭발 · 비용 소진 공격</text>
+            <text x="34" y="94" font-size="11" fill="#525B6B">무한 루프 · 대외 AI 사용량 부풀리기 (G10 80%)</text>
+          </g>
+
+          <g class="causal-node" data-bn="B2">
+            <rect x="20" y="116" width="290" height="50" rx="7" fill="#FFFFFF" stroke="#E2DDD5" stroke-width="1.5"/>
+            <rect x="20" y="116" width="5" height="50" rx="2" fill="#C2410C"/>
+            <text x="34" y="136" font-size="12.5" font-weight="700">B2. 불명확한 가치 · 벤치마크 착시</text>
+            <text x="34" y="154" font-size="11" fill="#525B6B">에이전트 워싱 (~130 실체 벤더, G6) · 단일패스 한계</text>
+          </g>
+
+          <g class="causal-node" data-bn="B3">
+            <rect x="20" y="176" width="290" height="50" rx="7" fill="#FFFFFF" stroke="#E2DDD5" stroke-width="1.5"/>
+            <rect x="20" y="176" width="5" height="50" rx="2" fill="#C2410C"/>
+            <text x="34" y="196" font-size="12.5" font-weight="700">B3. 상태 관리 · 멀티에이전트 표류</text>
+            <text x="34" y="214" font-size="11" fill="#525B6B">상태 손실 · 이력 누적 라우팅 저하 (ASI08)</text>
+          </g>
+
+          <g class="causal-node" data-bn="B4">
+            <rect x="20" y="236" width="290" height="50" rx="7" fill="#FFFFFF" stroke="#E2DDD5" stroke-width="1.5"/>
+            <rect x="20" y="236" width="5" height="50" rx="2" fill="#C2410C"/>
+            <text x="34" y="256" font-size="12.5" font-weight="700">B4. 비통제 신원 · RCE · Rogue Agent</text>
+            <text x="34" y="274" font-size="11" fill="#525B6B">정적 키(ASI03) · RCE(ASI05) · 일탈(ASI10)</text>
+          </g>
+
+          <g class="causal-node" data-bn="B5">
+            <rect x="20" y="296" width="290" height="50" rx="7" fill="#FFFFFF" stroke="#E2DDD5" stroke-width="1.5"/>
+            <rect x="20" y="296" width="5" height="50" rx="2" fill="#C2410C"/>
+            <text x="34" y="316" font-size="12.5" font-weight="700">B5. Context Rot · 시맨틱 부재</text>
+            <text x="34" y="334" font-size="11" fill="#525B6B">주의력 분산 · 목표 탈취(ASI01) · 메모리 오염(ASI06)</text>
+          </g>
+
+          <!-- Center Column: 3 Gartner Shakeout Signals -->
+          <rect x="390" y="62" width="260" height="82" rx="8" fill="#FFF1EB" stroke="#C2410C" stroke-width="1.8"/>
+          <text x="406" y="88" font-size="22" font-weight="800" fill="#C2410C">40%+</text>
+          <text x="478" y="86" font-size="13" font-weight="800">프로젝트 취소 (2027 말)</text>
+          <text x="406" y="108" font-size="11.5" fill="#525B6B">G4 · 대상: 에이전틱 AI 프로젝트</text>
+          <text x="406" y="126" font-size="11" fill="#525B6B">원인: 비용 상승 · 가치 미입증 · 위험 통제 부재</text>
+
+          <rect x="390" y="160" width="260" height="82" rx="8" fill="#FFF1EB" stroke="#C2410C" stroke-width="1.8"/>
+          <text x="406" y="186" font-size="22" font-weight="800" fill="#C2410C">40%</text>
+          <text x="464" y="184" font-size="13" font-weight="800">기업 강등·폐기 (2027)</text>
+          <text x="406" y="206" font-size="11.5" fill="#525B6B">G5 · 대상: 엔터프라이즈 기업 (G4와 별개)</text>
+          <text x="406" y="224" font-size="11" fill="#525B6B">원인: 운영 사고 후 드러난 획일적 거버넌스 공백</text>
+
+          <rect x="390" y="258" width="260" height="82" rx="8" fill="#FEF6E7" stroke="#B45309" stroke-width="1.8"/>
+          <text x="406" y="284" font-size="22" font-weight="800" fill="#B45309">25%</text>
+          <text x="464" y="282" font-size="13" font-weight="800">보안 침해 귀인 (2028)</text>
+          <text x="406" y="304" font-size="11.5" fill="#525B6B">G8 · 대상: 기업 보안 침해</text>
+          <text x="406" y="322" font-size="11" fill="#525B6B">원인: 비관리 머신 권한 · AI 에이전트 오용</text>
+
+          <!-- Right Column: 4 Engineering Pillars -->
+          <rect x="730" y="56" width="310" height="64" rx="8" fill="#EBF9F7" stroke="#0F766E" stroke-width="1.6"/>
+          <text x="746" y="79" font-size="13" font-weight="800" fill="#0F766E">01 · 기술적 방법론 (Methodology)</text>
+          <text x="746" y="97" font-size="11.5" fill="#14181F">Context Engineering (Write·Select·Compress·Isolate)</text>
+          <text x="746" y="112" font-size="11" fill="#525B6B">SKILL.md 점진적 공개 · pass^k 평가 · 4단계 거버넌스</text>
+
+          <rect x="730" y="130" width="310" height="64" rx="8" fill="#EEF0FF" stroke="#3730A3" stroke-width="1.6"/>
+          <text x="746" y="153" font-size="13" font-weight="800" fill="#3730A3">02 · 아키텍처 (Architecture)</text>
+          <text x="746" y="171" font-size="11.5" fill="#14181F">Control vs Execution 분리 · 동적 신원 · 샌드박스 격리</text>
+          <text x="746" y="186" font-size="11" fill="#525B6B">토폴로지(Loop/Router/Supervisor/Swarm) · AER 루프</text>
+
+          <rect x="730" y="204" width="310" height="64" rx="8" fill="#EBF9F7" stroke="#0F766E" stroke-width="1.6"/>
+          <text x="746" y="227" font-size="13" font-weight="800" fill="#0F766E">03 · 오픈소스 동향 (Open-Source)</text>
+          <text x="746" y="245" font-size="11.5" fill="#14181F">AAIF (MCP·A2A·AGENTS.md) · LangGraph · OpenHands</text>
+          <text x="746" y="260" font-size="11" fill="#525B6B">E2B · OTel GenAI/Langfuse/Phoenix · SGLang vs vLLM</text>
+
+          <rect x="730" y="278" width="310" height="64" rx="8" fill="#EEF0FF" stroke="#3730A3" stroke-width="1.6"/>
+          <text x="746" y="301" font-size="13" font-weight="800" fill="#3730A3">04 · 기술적 패러다임 (Paradigm)</text>
+          <text x="746" y="319" font-size="11.5" fill="#14181F">Agent = Model + Harness · Retrieval-as-Reasoning</text>
+          <text x="746" y="334" font-size="11" fill="#525B6B">제한된 자율성 · Seats → Outcomes ($234B 전환)</text>
+
+          <!-- Connectors Left -> Center (6px gap from edges) -->
+          <path d="M316,81 C350,81 350,92 384,92" fill="none" stroke="#C2410C" stroke-width="1.6" marker-end="url(#arr-risk)"/>
+          <path d="M316,141 C350,141 350,114 384,114" fill="none" stroke="#C2410C" stroke-width="1.6" marker-end="url(#arr-risk)"/>
+          <path d="M316,201 C350,201 350,192 384,192" fill="none" stroke="#C2410C" stroke-width="1.6" marker-end="url(#arr-risk)"/>
+          <path d="M316,261 C350,261 350,288 384,288" fill="none" stroke="#C2410C" stroke-width="1.6" marker-end="url(#arr-risk)"/>
+          <path d="M316,321 C350,321 350,216 384,216" fill="none" stroke="#C2410C" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-risk)"/>
+
+          <!-- Connectors Center -> Right -->
+          <path d="M656,92 C690,92 690,88 724,88" fill="none" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+          <path d="M656,115 C690,115 690,308 724,308" fill="none" stroke="#0F766E" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-teal)"/>
+          <path d="M656,195 C690,195 690,162 724,162" fill="none" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+          <path d="M656,214 C690,214 690,236 724,236" fill="none" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+          <path d="M656,298 C690,298 690,178 724,178" fill="none" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- VISUAL 00-B: Dual SVGs (5-Stage Evolution & Hype vs Spend Reality Scale) -->
+    <div class="grid-2">
+      <!-- Left 520x260 SVG: 5-Stage Evolution + 2035 + Hype Note -->
+      <div class="card accent-indigo">
+        <div class="card-title">
+          <span>도표 00-B1 · 엔터프라이즈 5단계 진화 경로 (2025–2035)</span>
+          <span class="pill indigo">2027 = 3단계 협업</span>
+        </div>
+        <div class="card-sub">2026년 하이프 사이클 '부풀려진 기대의 정점'과 맞물려 2027년 협업 전환기에 통제 공백이 집중됨</div>
+        <div class="scroll-hint">← 좌우로 스크롤하여 5단계 진화 도표를 확인하세요 →</div>
+        <div class="svg-scroll">
+          <svg class="wide-svg-sm" viewBox="0 0 520 260" width="100%" role="img" aria-label="엔터프라이즈 에이전틱 AI 5단계 진화 및 2035년 최선 시나리오">
+            <defs>
+              <marker id="arr-ind" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L9,5 L0,9 z" fill="#3730A3"/>
+              </marker>
+            </defs>
+            <!-- Baseline trajectory line -->
+            <line x1="36" y1="158" x2="484" y2="54" stroke="#C4C7F8" stroke-width="2" stroke-dasharray="4 3"/>
+
+            <!-- Stage nodes along upward path -->
+            <!-- Stage 1 -->
+            <circle cx="48" cy="155" r="7" fill="#FFFFFF" stroke="#525B6B" stroke-width="2"/>
+            <text x="48" y="178" text-anchor="middle" font-size="11.5" font-weight="800">2025</text>
+            <text x="48" y="193" text-anchor="middle" font-size="11" fill="#525B6B">1단계·보조</text>
+            <text x="48" y="207" text-anchor="middle" font-size="11" font-weight="700" fill="#14181F">&lt;5% 앱</text>
+
+            <!-- Stage 2 -->
+            <circle cx="132" cy="136" r="7" fill="#FFFFFF" stroke="#3730A3" stroke-width="2"/>
+            <text x="132" y="160" text-anchor="middle" font-size="11.5" font-weight="800">2026</text>
+            <text x="132" y="175" text-anchor="middle" font-size="11" fill="#525B6B">2단계·특화</text>
+            <text x="132" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#3730A3">40% 앱</text>
+
+            <!-- Stage 3 FOCUS -->
+            <rect x="176" y="18" width="96" height="54" rx="6" fill="#EEF0FF" stroke="#3730A3" stroke-width="1.5"/>
+            <text x="224" y="35" text-anchor="middle" font-size="11" font-weight="800" fill="#3730A3">2027 FOCUS</text>
+            <text x="224" y="50" text-anchor="middle" font-size="11" font-weight="700">3단계·협업</text>
+            <text x="224" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#0F766E">구현 1/3 협업</text>
+            <line x1="224" y1="74" x2="224" y2="102" stroke="#3730A3" stroke-width="1.5"/>
+            <circle cx="224" cy="114" r="9" fill="#3730A3" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="224" y="140" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3730A3">2027</text>
+
+            <!-- Stage 4 -->
+            <circle cx="316" cy="93" r="7" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+            <text x="316" y="117" text-anchor="middle" font-size="11.5" font-weight="800">2028</text>
+            <text x="316" y="132" text-anchor="middle" font-size="11" fill="#525B6B">4단계·생태계</text>
+            <text x="316" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">33% SW·15%결정</text>
+
+            <!-- Stage 5 -->
+            <circle cx="400" cy="73" r="7" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+            <text x="400" y="97" text-anchor="middle" font-size="11.5" font-weight="800">2029</text>
+            <text x="400" y="112" text-anchor="middle" font-size="11" fill="#525B6B">5단계·표준</text>
+            <text x="400" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">지식인력 50%+</text>
+
+            <!-- 2035 Best Case -->
+            <rect x="440" y="22" width="66" height="44" rx="6" fill="#EBF9F7" stroke="#0F766E" stroke-width="1.5"/>
+            <text x="473" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#0F766E">2035 최선</text>
+            <text x="473" y="53" text-anchor="middle" font-size="11" font-weight="800">$450B+</text>
+            <text x="473" y="82" text-anchor="middle" font-size="11" fill="#525B6B">SW 매출 30%</text>
+
+            <!-- Hype Cycle Analytical Note Box at bottom -->
+            <rect x="18" y="218" width="484" height="32" rx="6" fill="#FEF6E7" stroke="#F3CE8A"/>
+            <text x="260" y="238" text-anchor="middle" font-size="11" fill="#14181F">
+              2026 하이프 사이클: '부풀려진 기대의 정점' 위치 (2027 환멸 골짜기 진입 화살표는 분석적 해석임)
+            </text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right 520x260 SVG: Spend Reality Scale -->
+      <div class="card accent-teal">
+        <div class="card-title">
+          <span>도표 00-B2 · 투자 현실 척도: 에이전트 $67B vs 전체 AI $4.05T</span>
+          <span class="pill teal">~1.7% 비중</span>
+        </div>
+        <div class="card-sub">성장률(×2.2)은 가장 빠르나 자본의 59%는 여전히 AI 인프라(서버·DC)에 투입됨 (가트너 2026-11-12)</div>
+        <div class="scroll-hint">← 좌우로 스크롤하여 투자 척도 도표를 확인하세요 →</div>
+        <div class="svg-scroll">
+          <svg class="wide-svg-sm" viewBox="0 0 520 260" width="100%" role="img" aria-label="2027년 AI 에이전트 지출 670억 달러와 전체 AI 지출 4.05조 달러 규모 비교">
+          <!-- Top Bar: Total AI Spend 2027 = $4.05T -->
+          <text x="20" y="34" font-size="12" font-weight="800">2027 전체 글로벌 AI 지출: $4.05T (2026년 $2.75T)</text>
+          <rect x="20" y="44" width="480" height="32" rx="5" fill="#F3EFE8" stroke="#C9C1B5"/>
+          <!-- 59% Infra = 283px -->
+          <rect x="20" y="44" width="283" height="32" rx="5" fill="#3730A3"/>
+          <text x="161" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">AI 인프라 59% (2026: 57%)</text>
+          <!-- Remaining ~39.3% other AI = 188px -->
+          <text x="394" y="64" text-anchor="middle" font-size="11" fill="#525B6B">기타 SW·서비스 ~39.3%</text>
+          <!-- 1.7% Agent Spend sliver = 8.2px -->
+          <rect x="491" y="44" width="9" height="32" rx="2" fill="#0F766E"/>
+          <line x1="495" y1="78" x2="495" y2="96" stroke="#0F766E" stroke-width="1.5"/>
+          <text x="495" y="109" text-anchor="end" font-size="11" font-weight="800" fill="#0F766E">에이전트·어시스턴트 $67B (~1.7%)</text>
+
+          <!-- Divider -->
+          <line x1="20" y1="124" x2="500" y2="124" stroke="#E2DDD5"/>
+
+          <!-- Bottom Zoom: Agent & Assistant Spend 2026 vs 2027 -->
+          <text x="20" y="144" font-size="12" font-weight="800">에이전트·어시스턴트 단독 지출 확대 (확대 비교)</text>
+          <text x="20" y="172" font-size="12" font-weight="700">2026</text>
+          <rect x="74" y="158" width="135" height="20" rx="4" fill="#99E2D8" stroke="#0F766E"/>
+          <text x="218" y="173" font-size="12" font-weight="800" fill="#14181F">$30B</text>
+
+          <text x="20" y="204" font-size="12" font-weight="700">2027</text>
+          <rect x="74" y="190" width="302" height="20" rx="4" fill="#0F766E"/>
+          <text x="385" y="205" font-size="12" font-weight="800" fill="#0F766E">$67B (×2.2)</text>
+
+          <!-- Embedded Scope Caveat -->
+          <rect x="20" y="222" width="480" height="30" rx="6" fill="#EEF0FF" stroke="#C4C7F8"/>
+          <text x="260" y="241" text-anchor="middle" font-size="11" fill="#14181F">
+            범주 구분: 기존 업무 SW 내장 '임베디드 에이전틱 AI' 별도 2차 추정치(~$380B대)와 합산 금지
+          </text>
+        </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISUAL 00-C: 3-Column Horizon Blueprint Grid for all 10 Strategic Trends -->
+    <div class="card">
+      <div class="card-title">
+        <span>도표 00-C · 가트너 2027 10대 전략 기술 트렌드 3대 테마 &amp; 호라이즌 맵 (2026-10-20)</span>
+        <span class="pill indigo">10대 트렌드 전수 반영 · 4개 거버넌스 집중</span>
+      </div>
+      <div class="card-sub">테마 ② '자율 에이전트 플랫폼 통제'의 4대 트렌드 모두가 2027–2031년 에이전트 거버넌스·신뢰·보안 해법에 해당한다.</div>
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="horizon-col">
+          <h3>① 비(非)텍스트 AI 프런티어</h3>
+          <div class="horizon-sub">HORIZON: 1–3 YEARS · 멀티모달 확장</div>
+          <div class="trend-item">
+            <strong>1. 대규모 정량 모델 (LQM)</strong>
+            <span>2030년까지 전략 예측·운영 모델링 작업의 <code>25%</code>에서 범용 LLM을 대체. 수치·최적화 추론 정밀도 확보.</span>
+          </div>
+          <div class="trend-item">
+            <strong>2. 음성 추론 모델</strong>
+            <span>2030년까지 기업 음성 상호작용의 <code>70%+</code> 자율 처리(2026년 <code>&lt;10%</code>). 실시간 저지연 STT-Reasoning-TTS 통합.</span>
+          </div>
+          <div class="trend-item">
+            <strong>3. 월드 모델 (World Models)</strong>
+            <span>에이전트가 행동 전 미래 물리·환경 상태를 시뮬레이션. 2030년 로보틱스 앱의 <code>40%</code> 채택.</span>
+          </div>
+        </div>
+
+        <div class="horizon-col focus">
+          <h3>② 자율 에이전트 플랫폼 통제</h3>
+          <div class="horizon-sub">HORIZON: 3–5 YEARS · CORE GOVERNANCE (ALL 4)</div>
+          <div class="trend-item gov">
+            <strong>4. AI 컨텍스트 플랫폼 → 섹션 01</strong>
+            <span>분산 조직 지식을 시맨틱으로 통합. 2027년 시맨틱 우선 조직은 에이전트 정확도 최대 <code>+80%</code>, 비용 최대 <code>-60%</code>(G7).</span>
+          </div>
+          <div class="trend-item gov">
+            <strong>5. AI 코딩 에이전트 하네스 → 섹션 01·03</strong>
+            <span>SDLC 전 구간 폐쇄 루프(컨텍스트·라우팅·검증 게이트·피드백). 2026년 말 공개 커밋의 <code>20%</code> 생성(G9).</span>
+          </div>
+          <div class="trend-item gov">
+            <strong>6. AI 에이전트 신원 → 섹션 02</strong>
+            <span>정적 키 대신 모델·프롬프트·런타임 행동을 정책 기반 동적 권한에 바인딩. 2028년 보안 침해 <code>25%</code> 대응(G8).</span>
+          </div>
+          <div class="trend-item gov">
+            <strong>7. 자율 노출 개선 (AER) → 섹션 02</strong>
+            <span>취약점 탐지·우선순위·패치 자동화 루프. 2031년까지 평균 노출 기간을 <code>50일 → 48시간 이내</code>로 단축.</span>
+          </div>
+        </div>
+
+        <div class="horizon-col">
+          <h3>③ 지속 가능한 민첩성 설계</h3>
+          <div class="horizon-sub">HORIZON: 5+ YEARS · 장기 아키텍처 유연성</div>
+          <div class="trend-item">
+            <strong>8. 소버린 테크 (Sovereign Tech) → 섹션 04</strong>
+            <span>2030년 미국 외 조직의 <code>75%+</code>가 디지털 주권 전략 채택. 오픈소스 모델·로컬 추론·이식성 요구 증대.</span>
+          </div>
+          <div class="trend-item">
+            <strong>9. 일회용 애플리케이션 → 섹션 04</strong>
+            <span>2030년 선도 조직 신규 앱의 <code>80%</code>를 쉽게 교체 가능하게 설계. 얇은 UI + 교체 가능한 에이전트/계약 경계.</span>
+          </div>
+          <div class="trend-item">
+            <strong>10. 웻웨어 서비스 (Wetware-as-a-Service)</strong>
+            <span>2030년 저전력 특화 AI 우선 기업의 <code>25%</code>가 생물학적 컴퓨팅 도입. 초저전력 특화 연산 파이프라인 대비.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout amber" style="margin-bottom:0;">
+        <strong class="title">동시 발표된 2027 전략 예측 (2026-09-15, G10)</strong>
+        2030년 말까지 사람·기업·정부가 생성한 <strong>100억 개+ 자율 에이전트</strong>가 공공·행정 시스템에 신청·청구를 몰아넣고,
+        대외 AI를 운영하는 조직의 <strong>80%</strong>가 사용량을 인위적으로 부풀려 과금·컴퓨팅을 고갈시키는 <strong>'비용 소진 공격(Cost-exhaustion attacks)'</strong>에 직면할 전망이다.
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 01: PILLAR 1 - TECHNICAL METHODOLOGY -->
+  <section id="sec-01" class="atlas-section">
+    <div class="sec-header">
+      <div class="sec-title-group">
+        <span class="sec-code teal">01</span>
+        <h2>Pillar 1 · 기술적 방법론: 컨텍스트 엔지니어링과 폐쇄 루프 검증</h2>
+      </div>
+      <p class="sec-sub">프롬프트 문구 수정이 아니라 제한된 주의력 예산(<code>Context Rot</code>) 관리, <code>SKILL.md</code> 점진적 공개, 다회차 <code>pass^k</code> 평가, 자율성 비례 4단계 통제로 실패를 차단한다.</p>
+    </div>
+
+    <!-- VISUAL 01-A: Context Engineering & Closed-Loop Harness SVG -->
+    <div class="svg-frame">
+      <div class="card-title">
+        <span>도표 01-A · 컨텍스트 엔지니어링(4대 연산) × 폐쇄 루프 코딩/워크플로 하네스 흐름</span>
+        <span class="pill teal">SVG DIAGRAM · 1060×340</span>
+      </div>
+      <div class="card-sub">Anthropic·LangChain 컨텍스트 4전략(Write·Select·Compress·Isolate) + Agent Skills 점진적 공개 + LLM-Wiki(Raw vs Compiled) + 가트너 AI 컨텍스트 플랫폼 결합</div>
+      <div class="scroll-hint">← 좌우로 스크롤하여 전체 방법론 루프를 확인하세요 →</div>
+      <div class="svg-scroll">
+        <svg class="wide-svg" viewBox="0 0 1060 340" role="img" aria-label="컨텍스트 엔지니어링 4대 연산과 폐쇄 루프 하네스 방법론 다이어그램">
+          <defs>
+            <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#0F766E"/>
+            </marker>
+            <marker id="arr-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+            </marker>
+          </defs>
+
+          <!-- Zone 1: Semantic & Provenance Grounding Layer (Left) -->
+          <rect x="20" y="20" width="230" height="300" rx="9" fill="#FAF8F4" stroke="#C9C1B5" stroke-width="1.5"/>
+          <rect x="20" y="20" width="230" height="30" rx="9" fill="#0F766E"/>
+          <text x="135" y="39" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">1. 시맨틱 &amp; 원천 근거 계층</text>
+
+          <rect x="34" y="64" width="202" height="58" rx="6" fill="#FFFFFF" stroke="#E2DDD5"/>
+          <text x="44" y="83" font-size="12" font-weight="800">Immutable Raw (불변 원문)</text>
+          <text x="44" y="100" font-size="11" fill="#525B6B">출처·버전·타임스탬프 고정 원천 데이터</text>
+          <text x="44" y="114" font-size="11" fill="#0F766E">Provenance-First 원칙</text>
+
+          <rect x="34" y="134" width="202" height="62" rx="6" fill="#EBF9F7" stroke="#99E2D8"/>
+          <text x="44" y="153" font-size="12" font-weight="800" fill="#0F766E">Compiled Semantic Wiki / Index</text>
+          <text x="44" y="170" font-size="11" fill="#14181F">Staging 검증 후 승격된 시맨틱 그래프</text>
+          <text x="44" y="186" font-size="11" font-weight="700" fill="#0F766E">G7 최대 +80% 정확도 / -60% 비용</text>
+
+          <rect x="34" y="208" width="202" height="96" rx="6" fill="#FFFFFF" stroke="#E2DDD5"/>
+          <text x="44" y="227" font-size="12" font-weight="800">AGENTS.md &amp; SKILL.md</text>
+          <text x="44" y="244" font-size="11" fill="#525B6B">• AGENTS.md: 백과사전 X, 목차·계약서</text>
+          <text x="44" y="260" font-size="11" fill="#525B6B">• SKILL.md: 초기 ~100토큰 메타데이터만</text>
+          <text x="44" y="276" font-size="11" fill="#525B6B">  로드 → 필요 시 심층 지침·결정론 스크립트</text>
+          <text x="44" y="292" font-size="11" fill="#3730A3">Progressive Disclosure</text>
+
+          <!-- Zone 2: Context Budget Engine (Center) -->
+          <rect x="285" y="20" width="380" height="300" rx="9" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+          <rect x="285" y="20" width="380" height="30" rx="9" fill="#14181F"/>
+          <text x="475" y="39" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">2. 컨텍스트 예산 엔진 (Context Engineering)</text>
+
+          <!-- 2x2 Grid inside Center -->
+          <rect x="301" y="64" width="166" height="98" rx="7" fill="#EBF9F7" stroke="#99E2D8"/>
+          <text x="313" y="84" font-size="12.5" font-weight="800" fill="#0F766E">SELECT (선별 검색)</text>
+          <text x="313" y="102" font-size="11" fill="#14181F">검색→읽기→추적→충분성</text>
+          <text x="313" y="118" font-size="11" fill="#14181F">점검 (Retrieval-as-Reasoning)</text>
+          <text x="313" y="136" font-size="11" fill="#525B6B">정적 Top-K 대신 JIT 로드</text>
+
+          <rect x="483" y="64" width="166" height="98" rx="7" fill="#EEF0FF" stroke="#C4C7F8"/>
+          <text x="495" y="84" font-size="12.5" font-weight="800" fill="#3730A3">WRITE (외부 오프로드)</text>
+          <text x="495" y="102" font-size="11" fill="#14181F">스크래치패드 · 아티팩트</text>
+          <text x="495" y="118" font-size="11" fill="#14181F">장기 메모리에 상태 외부화</text>
+          <text x="495" y="136" font-size="11" fill="#525B6B">윈도우 비대화 사전 차단</text>
+
+          <rect x="301" y="176" width="166" height="98" rx="7" fill="#FEF6E7" stroke="#F3CE8A"/>
+          <text x="313" y="196" font-size="12.5" font-weight="800" fill="#B45309">COMPRESS (압축·리셋)</text>
+          <text x="313" y="214" font-size="11" fill="#14181F">도구 출력 마스킹/요약</text>
+          <text x="313" y="230" font-size="11" fill="#14181F">임계치 도달 시 상태 리셋</text>
+          <text x="313" y="248" font-size="11" fill="#525B6B">Context Rot · 비용 폭증 억제</text>
+
+          <rect x="483" y="176" width="166" height="98" rx="7" fill="#FFF1EB" stroke="#F5B89E"/>
+          <text x="495" y="196" font-size="12.5" font-weight="800" fill="#C2410C">ISOLATE (컨텍스트 격리)</text>
+          <text x="495" y="214" font-size="11" fill="#14181F">서브에이전트별 독립 창</text>
+          <text x="495" y="230" font-size="11" fill="#14181F">타입드 핸드오프 계약만 반환</text>
+          <text x="495" y="248" font-size="11" fill="#525B6B">오염 전파(ASI06/08) 차단</text>
+
+          <text x="475" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#525B6B">적용 층위: Model Context · Tool Context · Lifecycle Context</text>
+
+          <!-- Zone 3: Closed-Loop Harness & Verification Gate (Right) -->
+          <rect x="700" y="20" width="340" height="300" rx="9" fill="#FAF8F4" stroke="#3730A3" stroke-width="1.8"/>
+          <rect x="700" y="20" width="340" height="30" rx="9" fill="#3730A3"/>
+          <text x="870" y="39" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">3. 폐쇄 루프 하네스 &amp; 검증 게이트</text>
+
+          <rect x="720" y="64" width="300" height="50" rx="6" fill="#FFFFFF" stroke="#C4C7F8"/>
+          <text x="734" y="84" font-size="12" font-weight="800">모델 라우팅 &amp; 구조화 출력</text>
+          <text x="734" y="102" font-size="11" fill="#525B6B">LQM/경량/추론 모델 분기 · JSON 스키마 폴백·복구</text>
+
+          <rect x="720" y="130" width="300" height="50" rx="6" fill="#FFFFFF" stroke="#C4C7F8"/>
+          <text x="734" y="150" font-size="12" font-weight="800">결정론적 도구·스크립트 실행</text>
+          <text x="734" y="168" font-size="11" fill="#525B6B">산술·파싱·테스트는 토큰 추론 대신 코드로 실행</text>
+
+          <rect x="720" y="196" width="300" height="62" rx="6" fill="#EBF9F7" stroke="#0F766E" stroke-width="1.5"/>
+          <text x="734" y="216" font-size="12.5" font-weight="800" fill="#0F766E">검증 게이트 (Verification Gate)</text>
+          <text x="734" y="233" font-size="11" fill="#14181F">린트/타입/단위테스트 · 정책(τ-bench) · pass^k 일관성</text>
+          <text x="734" y="249" font-size="11" fill="#525B6B">통과 시 커밋/승격 · 실패 시 구조화 오류 피드백</text>
+
+          <!-- Repair Feedback Loop Arrow inside Zone 3 -->
+          <path d="M1020,227 C1034,227 1034,89 1026,89" fill="none" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-loop)"/>
+          <text x="996" y="188" text-anchor="end" font-size="11" font-weight="700" fill="#B45309">재시도(상한 N회)</text>
+
+          <rect x="720" y="274" width="300" height="32" rx="6" fill="#14181F"/>
+          <text x="870" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7EE2D6">온라인 궤적 기록 → 오프라인 Eval 데이터셋 환류</text>
+
+          <!-- Inter-zone arrows (6px clearance) -->
+          <line x1="256" y1="165" x2="279" y2="165" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-m)"/>
+          <line x1="671" y1="165" x2="694" y2="165" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-m)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- VISUAL 01-B: 4-Tier Governance Ladder + Evaluation & Workflow Tradeoffs -->
+    <div class="grid-asym">
+      <div class="card accent-teal">
+        <div class="card-title">
+          <span>도표 01-B · 가트너 자율성 비례 4단계 거버넌스 사다리 (2026-05-26)</span>
+          <span class="pill amber">1단계 원문 인용 · 2~4단계 원칙 수준</span>
+        </div>
+        <div class="card-sub">획일적 통제("전부 잠금" vs "전부 신뢰")를 폐기하고 에이전트 자율성에 비례해 신뢰 경계와 승인 게이트를 차등 적용한다.</div>
+        <div class="gov-stairs">
+          <div class="gov-tier">
+            <div>
+              <span class="pill teal">TIER 1 · 최저 자율</span>
+              <h4>보조·읽기 전용</h4>
+            </div>
+            <ul>
+              <li>범위가 제한된 데이터 접근</li>
+              <li>사용자 인증</li>
+              <li>사용 로그 기록</li>
+              <li>기본 기능·보안 테스트</li>
+            </ul>
+          </div>
+          <div class="gov-tier">
+            <div>
+              <span class="pill indigo">TIER 2 · 제한적 실행</span>
+              <h4>단일 작업·사전 승인</h4>
+            </div>
+            <ul>
+              <li>자율성 증가에 따른 신뢰 경계 축소</li>
+              <li>스펙 기반 파라미터 검증</li>
+              <li>부작용 도구 사전 체크포인트</li>
+            </ul>
+          </div>
+          <div class="gov-tier">
+            <div>
+              <span class="pill amber">TIER 3 · 다단계 위임</span>
+              <h4>협업·상태 변경</h4>
+            </div>
+            <ul>
+              <li>실행 권한에 비례한 승인(HITL)</li>
+              <li>에이전트별 동적 신원·최소 권한</li>
+              <li>실시간 예산·궤적 감시</li>
+            </ul>
+          </div>
+          <div class="gov-tier">
+            <div>
+              <span class="pill risk">TIER 4 · 최고 자율</span>
+              <h4>외부·자가 복구</h4>
+            </div>
+            <ul>
+              <li>가장 엄격한 신뢰 경계·격리(MicroVM)</li>
+              <li>거버넌스 강제 차단(Kill-Switch)</li>
+              <li>이상 행동·Rogue Agent 자동 격리</li>
+            </ul>
+          </div>
+        </div>
+        <p style="margin:10px 0 0; font-size:11.5px; color:var(--ink-muted);">
+          ※ 출처 주의: 1단계 4개 통제 항목은 가트너 2026-05-26 보도 인용 표현이며, 2~4단계 세부 체크리스트는 공개 자료에서 확인되지 않아 가트너 권고 원칙 및 엔지니어링 대응 수준으로 작성됨.
+        </p>
+      </div>
+
+      <div class="card accent-amber">
+        <div class="card-title">
+          <span>평가(Eval) 패러다임 전환 &amp; 핵심 트레이드오프</span>
+          <span class="pill muted">2025 → 2027</span>
+        </div>
+        <div class="card-sub"><code>SWE-bench Verified</code> 포화·오염 및 하네스 게이밍 논란 이후 프로덕션 평가 기준이 이동했다.</div>
+        <ul class="tight">
+          <li><strong>단일 시도 성공률(pass@1) → 반복 일관성(<code>pass^k</code>):</strong> <code>pass@k</code>는 k번 중 <em>한 번 이상</em>, <code>pass^k</code>는 k번 <em>모두</em> 성공할 확률이다. 1회 성공률이 75%이고 시도가 서로 독립이라면 k=8에서 <code>pass@8</code>은 약 100%, <code>pass^8</code>은 약 10%다. 재시도로 만회할 수 없는 업무는 <code>pass^k</code>로 판정하고, 동일 태스크를 5~10회 반복해 비용 분산도 함께 측정한다 (<a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener">τ-bench 논문</a>).</li>
+          <li><strong>차세대 벤치마크 계보:</strong> 더 높은 난이도와 기업·OS 환경 검증을 위해 <code>SWE-bench Pro</code>, <code>OSWorld 2.0</code>(GUI/OS 조작), <code>τ-bench</code>(정책 준수·도구 일관성), <code>GAIA</code>(실세계 다단계 추론)로 이동.</li>
+          <li><strong>Workflow vs Agent 구분(Anthropic):</strong> 기준은 실행 과정과 도구 사용을 누가 통제하느냐다. <em>Workflow</em>는 미리 정한 코드 경로가 LLM과 도구를 조율하고, <em>Agent</em>는 LLM이 스스로 절차와 도구 사용을 결정한다. 체이닝·라우팅·병렬화뿐 아니라 오케스트레이터-워커와 평가자-최적화자도 원문은 <em>Workflow</em> 패턴으로 분류한다. 잘 정의된 작업은 Workflow로 처리하고, 필요한 단계 수를 예측하거나 경로를 고정하기 어려운 문제에만 Agent를 쓴다 (<a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">원문</a>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Methodology Tradeoffs Matrix -->
+    <div class="card">
+      <div class="card-title">
+        <span>표 01-1 · 방법론 패턴별 구조적 트레이드오프 매트릭스 (Anthropic 5패턴 + Context/Wiki 전략)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>패턴 / 방법론</th>
+              <th>핵심 메커니즘</th>
+              <th>비용 · 지연 트레이드오프</th>
+              <th>주요 실패 모드</th>
+              <th>적합 업무 (2027 권고)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>프롬프트 체이닝 / 라우팅</strong></td>
+              <td>고정 순차 게이트 또는 의도 분류기 기반 전문 프롬프트 분기</td>
+              <td>예측 가능한 저비용·저지연</td>
+              <td>미분류 예외 입력에 경직됨</td>
+              <td>정형 문서 변환, 고객 티켓 1차 라우팅</td>
+            </tr>
+            <tr>
+              <td><strong>병렬화 (Sectioning / Voting)</strong></td>
+              <td>독립 하위 작업 동시 실행 또는 다수결/교차 검증</td>
+              <td>지연 ↓ / 토큰 비용 2~3배 ↑</td>
+              <td>합의 기준 모호 시 품질 저하</td>
+              <td>코드 취약점 리뷰, 대량 문서 검수</td>
+            </tr>
+            <tr>
+              <td><strong>오케스트레이터-워커</strong></td>
+              <td>런타임에 동적으로 작업 분해·위임 후 결과 종합</td>
+              <td>중·고비용, 가변 지연</td>
+              <td>워커 컨텍스트 오염, 조율 루프 지연</td>
+              <td>하위 단계 예측 불가한 코딩·리서치</td>
+            </tr>
+            <tr>
+              <td><strong>평가자-최적화자 루프</strong></td>
+              <td>생성기(Generator) ↔ 검증기(Verifier) 반복 개선</td>
+              <td>반복당 비용 선형 증가 (상한 필수)</td>
+              <td>검증 기준 부재 시 무한 루프</td>
+              <td>테스트·린트 등 객관적 검증기가 있는 작업</td>
+            </tr>
+            <tr>
+              <td><strong>Compiled Semantic Wiki</strong><br><small>(AI Context Platform)</small></td>
+              <td><code>raw</code> 원문 보존 + 사전 컴파일 시맨틱 지식층 유지</td>
+              <td>컴파일(인제스트) 비용 ↑ / 쿼리 비용 ↓<br><small>(소규모 실험 약 21배 차이 관찰 맥락)</small></td>
+              <td>지식 스테이징 누락 시 오래된 요약 고착</td>
+              <td>반복 조회되는 사내 도메인·규정·코드베이스</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 02: PILLAR 2 - ARCHITECTURE -->
+  <section id="sec-02" class="atlas-section">
+    <div class="sec-header">
+      <div class="sec-title-group">
+        <span class="sec-code indigo">02</span>
+        <h2>Pillar 2 · 아키텍처: 제어/실행 분리, 동적 신원, 토폴로지 &amp; AER</h2>
+      </div>
+      <p class="sec-sub">가트너가 경고한 2027년 기업 40% 강등(G5)과 2028년 보안 침해 25%(G8)는 모델 지능이 아니라 <strong>런타임 제어 경계 부재</strong>에서 발생한다. <strong>"모델은 제안하고, 런타임이 검증·실행한다."</strong></p>
+    </div>
+
+    <!-- VISUAL 02-A: 2027 Production Reference Architecture Blueprint SVG -->
+    <div class="svg-frame">
+      <div class="card-title">
+        <span>도표 02-A · 2027 프로덕션 AI 에이전트 레퍼런스 아키텍처 (Control Plane vs Execution Plane)</span>
+        <span class="pill indigo">SVG BLUEPRINT · 1060×454</span>
+      </div>
+      <div class="card-sub">동적 에이전트 신원(<code>ASI03</code>), <code>schema != permission</code> 집행, MicroVM·gVisor 샌드박스(<code>ASI02</code>/<code>ASI05</code>), MCP·A2A 이중 버스, AER 자율 패치 루프(<code>ASI10</code> 격리) 통합</div>
+      <div class="scroll-hint">← 좌우로 스크롤하여 전체 아키텍처 청사진을 확인하세요 →</div>
+      <div class="svg-scroll">
+        <svg class="wide-svg" viewBox="0 0 1060 454" role="img" aria-label="제어 평면과 실행 평면이 분리된 2027 프로덕션 AI 에이전트 레퍼런스 아키텍처">
+          <defs>
+            <marker id="arr-p2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#3730A3"/>
+            </marker>
+            <marker id="arr-sec" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#C2410C"/>
+            </marker>
+            <marker id="arr-obs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#0F766E"/>
+            </marker>
+          </defs>
+
+          <!-- Top Plane: CONTROL PLANE ("Model Proposes") -->
+          <rect x="20" y="16" width="1020" height="170" rx="10" fill="#F4F5FF" stroke="#3730A3" stroke-width="1.8"/>
+          <rect x="20" y="16" width="1020" height="28" rx="10" fill="#3730A3"/>
+          <text x="36" y="34" font-size="12" font-weight="800" fill="#FFFFFF">CONTROL PLANE — "MODEL PROPOSES" (상태 · 정책 · 신원 · 예산 · 중단/재개 통제)</text>
+          <text x="1024" y="34" text-anchor="end" font-size="11" font-weight="700" fill="#C7D2FE">OWASP ASI01·03·06·08 방어선</text>
+
+          <!-- Control Plane Nodes -->
+          <rect x="36" y="58" width="184" height="114" rx="7" fill="#FFFFFF" stroke="#C4C7F8" stroke-width="1.3"/>
+          <text x="48" y="78" font-size="12" font-weight="800" fill="#3730A3">1. 컨텍스트 · 모델 라우터</text>
+          <text x="48" y="96" font-size="11" fill="#14181F">• AI Context Platform 조회</text>
+          <text x="48" y="112" font-size="11" fill="#14181F">• SKILL.md 점진적 로드</text>
+          <text x="48" y="128" font-size="11" fill="#14181F">• LQM / 추론 / 경량 모델 분기</text>
+          <text x="48" y="146" font-size="11" fill="#525B6B">Structured Tool Call 제안 생성</text>
+
+          <rect x="242" y="58" width="194" height="114" rx="7" fill="#FFFFFF" stroke="#C4C7F8" stroke-width="1.3"/>
+          <text x="254" y="78" font-size="12" font-weight="800" fill="#3730A3">2. 상태 그래프 &amp; 체크포인터</text>
+          <text x="254" y="96" font-size="11" fill="#14181F">• Typed State + Reducer</text>
+          <text x="254" y="112" font-size="11" fill="#14181F">• Thread 영속 스냅샷 저장</text>
+          <text x="254" y="128" font-size="11" fill="#C2410C" font-weight="700">• SUSPENDED 상태 HITL 대기</text>
+          <text x="254" y="146" font-size="11" fill="#525B6B">재개 지점 보존 · 멱등성 키 선저장</text>
+
+          <rect x="458" y="58" width="276" height="114" rx="7" fill="#FFF1EB" stroke="#C2410C" stroke-width="1.5"/>
+          <text x="470" y="78" font-size="12" font-weight="800" fill="#C2410C">3. 동적 에이전트 신원 &amp; 정책 브로커</text>
+          <text x="470" y="96" font-size="11" fill="#14181F">• 모델+프롬프트+런타임 행동 동적 바인딩</text>
+          <text x="470" y="112" font-size="11" fill="#14181F">• 정적 API 키 폐기 → 단기 위임 토큰 발급</text>
+          <text x="470" y="128" font-size="11" font-weight="700" fill="#C2410C">• schema != permission (호출 권한 별도 검증)</text>
+          <text x="470" y="146" font-size="11" fill="#525B6B">ASI03(신원 오용) 위험 완화 · G8 침해 전망 대응</text>
+
+          <rect x="756" y="58" width="268" height="114" rx="7" fill="#FEF6E7" stroke="#B45309" stroke-width="1.5"/>
+          <text x="768" y="78" font-size="12" font-weight="800" fill="#B45309">4. 예산 · 비용 소진 · 일탈 감시</text>
+          <text x="768" y="96" font-size="11" fill="#14181F">• 턴/토큰/달러 하드 캡 &amp; 회로 차단기</text>
+          <text x="768" y="112" font-size="11" fill="#14181F">• 대외 비용 소진 공격(G10 80%) 탐지</text>
+          <text x="768" y="128" font-size="11" fill="#14181F">• 목표 이탈 / Rogue Agent(ASI10) 격리</text>
+          <text x="768" y="146" font-size="11" fill="#525B6B">비멱등(결제/삭제) 작업 강제 승인 게이트</text>
+
+          <!-- Control Plane Internal Arrows -->
+          <line x1="224" y1="115" x2="238" y2="115" stroke="#3730A3" stroke-width="1.6" marker-end="url(#arr-p2)"/>
+          <line x1="440" y1="115" x2="454" y2="115" stroke="#3730A3" stroke-width="1.6" marker-end="url(#arr-p2)"/>
+          <line x1="738" y1="115" x2="752" y2="115" stroke="#C2410C" stroke-width="1.6" marker-end="url(#arr-sec)"/>
+
+          <!-- Boundary Divider -->
+          <line x1="20" y1="204" x2="1040" y2="204" stroke="#14181F" stroke-width="2" stroke-dasharray="8 5"/>
+          <rect x="370" y="191" width="320" height="24" rx="12" fill="#14181F"/>
+          <text x="530" y="207" text-anchor="middle" font-size="11" font-weight="800" fill="#7EE2D6">TRUST BOUNDARY: 승인된 결정론적 실행 요청만 통과</text>
+
+          <!-- Bottom Plane: EXECUTION PLANE ("Runtime Executes") -->
+          <rect x="20" y="222" width="1020" height="160" rx="10" fill="#F2FBF9" stroke="#0F766E" stroke-width="1.8"/>
+          <rect x="20" y="222" width="1020" height="28" rx="10" fill="#0F766E"/>
+          <rect x="654" y="222" width="22" height="28" fill="#F2FBF9"/>
+          <text x="36" y="240" font-size="12" font-weight="800" fill="#FFFFFF">EXECUTION PLANE — "RUNTIME EXECUTES" (샌드박스 격리 · 표준 프로토콜 · 자율 노출 개선)</text>
+          <text x="1024" y="240" text-anchor="end" font-size="11" font-weight="700" fill="#CCFBF1">OWASP ASI02·04·05·07·10 방어선</text>
+
+          <!-- Execution Nodes -->
+          <rect x="36" y="278" width="235" height="90" rx="7" fill="#FFFFFF" stroke="#99E2D8" stroke-width="1.3"/>
+          <text x="48" y="298" font-size="12" font-weight="800" fill="#0F766E">MCP Gateway (Agent ↔ Tool)</text>
+          <text x="48" y="316" font-size="11" fill="#14181F">• Stateless HTTP / Cloud LB 게이트웨이</text>
+          <text x="48" y="332" font-size="11" fill="#14181F">• 파라미터 타입·경로/이그레스 필터</text>
+          <text x="48" y="348" font-size="11" fill="#525B6B">도구 오용(ASI02) · 공급망(ASI04) 검증</text>
+
+          <rect x="287" y="278" width="245" height="90" rx="7" fill="#FFFFFF" stroke="#99E2D8" stroke-width="1.3"/>
+          <text x="299" y="298" font-size="12" font-weight="800" fill="#0F766E">Ephemeral Sandbox (일회성 격리)</text>
+          <text x="299" y="316" font-size="11" fill="#14181F">• MicroVM: Firecracker(E2B) / 컨테이너: gVisor</text>
+          <text x="299" y="332" font-size="11" fill="#14181F">• 태스크별 일회성 실행·네트워크 격리</text>
+          <text x="299" y="348" font-size="11" fill="#525B6B">RCE(ASI05)의 호스트 영향 제한</text>
+
+          <rect x="548" y="278" width="235" height="90" rx="7" fill="#FFFFFF" stroke="#99E2D8" stroke-width="1.3"/>
+          <text x="560" y="298" font-size="12" font-weight="800" fill="#0F766E">A2A Protocol Bus (Agent ↔ Agent)</text>
+          <text x="560" y="316" font-size="11" fill="#14181F">• Agent Card 역량 탐색 · 불투명 실행</text>
+          <text x="560" y="332" font-size="11" fill="#14181F">• mTLS · 서명된 비동기 JSON-RPC/SSE</text>
+          <text x="560" y="348" font-size="11" fill="#525B6B">에이전트 간 변조(ASI07) 방지</text>
+
+          <rect x="799" y="278" width="225" height="90" rx="7" fill="#EEF0FF" stroke="#3730A3" stroke-width="1.5"/>
+          <text x="811" y="298" font-size="12" font-weight="800" fill="#3730A3">AER 자율 노출 개선 루프</text>
+          <text x="811" y="316" font-size="11" fill="#14181F">• 취약점·권한 과다 자동 탐지/우선순위</text>
+          <text x="811" y="332" font-size="11" fill="#14181F">• 샌드박스 패치 생성 → 검증 후 배포</text>
+          <text x="811" y="348" font-size="11" font-weight="700" fill="#3730A3">평균 노출 50일 → 48시간 이내(2031)</text>
+
+          <!-- Vertical Arrows Crossing Trust Boundary & Distribution Bus (no text intersection) -->
+          <line x1="596" y1="176" x2="596" y2="188" stroke="#3730A3" stroke-width="1.6"/>
+          <path d="M665,217 L665,272" fill="none" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-obs)"/>
+          <path d="M665,260 L154,260 L154,272" fill="none" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-obs)"/>
+          <path d="M410,260 L410,272" fill="none" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-obs)"/>
+
+          <!-- Bottom Telemetry Sink -->
+          <rect x="20" y="396" width="1020" height="42" rx="8" fill="#14181F"/>
+          <text x="36" y="421" font-size="12" font-weight="800" fill="#FFFFFF">OBSERVABILITY &amp; EVAL SINK:</text>
+          <text x="242" y="421" font-size="11.5" fill="#7EE2D6">OpenTelemetry GenAI SemConv (gen_ai.*) · OpenInference · Langfuse / Arize Phoenix (모든 스팬·도구·승인·비용 추적)</text>
+          <line x1="530" y1="382" x2="530" y2="392" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-obs)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- VISUAL 02-B: Orchestration Topology Comparison SVG + Tradeoff Table -->
+    <div class="svg-frame">
+      <div class="card-title">
+        <span>도표 02-B · 멀티에이전트 오케스트레이션 토폴로지 비교 (루프 vs 라우터 vs 슈퍼바이저 vs 스웜)</span>
+        <span class="pill indigo">SVG TOPOLOGY · 1060×270</span>
+      </div>
+      <div class="card-sub">2027년 '협업 에이전트(1/3)' 전환 시 토폴로지를 잘못 고르면 상태 장애와 턴 지연이 커질 수 있다. 4가지 승격 질문 통과 시에만 그래프·멀티에이전트로 확장한다.</div>
+      <div class="scroll-hint">← 좌우로 스크롤하여 4대 토폴로지 비교 도식을 확인하세요 →</div>
+      <div class="svg-scroll">
+        <svg class="wide-svg" viewBox="0 0 1060 270" role="img" aria-label="단일 루프, 라우터, 슈퍼바이저, 스웜 오케스트레이션 토폴로지 비교">
+          <defs>
+            <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#14181F"/>
+            </marker>
+          </defs>
+
+          <!-- Panel 1: Single ReAct Loop -->
+          <rect x="20" y="16" width="240" height="238" rx="8" fill="#FAF8F4" stroke="#C9C1B5"/>
+          <rect x="20" y="16" width="240" height="28" rx="8" fill="#525B6B"/>
+          <text x="140" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">1. 단일 ReAct 루프</text>
+          <circle cx="140" cy="96" r="24" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+          <text x="140" y="100" text-anchor="middle" font-size="11.5" font-weight="800">Agent</text>
+          <rect x="92" y="146" width="96" height="28" rx="5" fill="#EBF9F7" stroke="#0F766E"/>
+          <text x="140" y="164" text-anchor="middle" font-size="11" font-weight="700">Tools / Verifier</text>
+          <path d="M122,120 L122,141" stroke="#14181F" stroke-width="1.4" marker-end="url(#arr-t)"/>
+          <path d="M158,146 L158,125" stroke="#14181F" stroke-width="1.4" marker-end="url(#arr-t)"/>
+          <text x="140" y="202" text-anchor="middle" font-size="11" font-weight="700">장점: 단순 · 최저 오버헤드</text>
+          <text x="140" y="219" text-anchor="middle" font-size="11" fill="#C2410C">한계: 컨텍스트 누적·무한루프 위험</text>
+          <text x="140" y="236" text-anchor="middle" font-size="11" fill="#525B6B">적합: 단일 목표 + 명확한 검증기</text>
+
+          <!-- Panel 2: Router (Fan-out) -->
+          <rect x="280" y="16" width="240" height="238" rx="8" fill="#FAF8F4" stroke="#C9C1B5"/>
+          <rect x="280" y="16" width="240" height="28" rx="8" fill="#0F766E"/>
+          <text x="400" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">2. 라우터 (Fan-out Send)</text>
+          <rect x="346" y="64" width="108" height="28" rx="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+          <text x="400" y="82" text-anchor="middle" font-size="11" font-weight="800">Classifier</text>
+          <rect x="296" y="140" width="60" height="30" rx="5" fill="#EBF9F7" stroke="#0F766E"/>
+          <text x="326" y="159" text-anchor="middle" font-size="11" font-weight="700">W1</text>
+          <rect x="370" y="140" width="60" height="30" rx="5" fill="#EBF9F7" stroke="#0F766E"/>
+          <text x="400" y="159" text-anchor="middle" font-size="11" font-weight="700">W2</text>
+          <rect x="444" y="140" width="60" height="30" rx="5" fill="#EBF9F7" stroke="#0F766E"/>
+          <text x="474" y="159" text-anchor="middle" font-size="11" font-weight="700">W3</text>
+          <line x1="372" y1="94" x2="328" y2="134" stroke="#14181F" stroke-width="1.4" marker-end="url(#arr-t)"/>
+          <line x1="400" y1="94" x2="400" y2="134" stroke="#14181F" stroke-width="1.4" marker-end="url(#arr-t)"/>
+          <line x1="428" y1="94" x2="472" y2="134" stroke="#14181F" stroke-width="1.4" marker-end="url(#arr-t)"/>
+          <text x="400" y="202" text-anchor="middle" font-size="11" font-weight="700">장점: 병렬화 · 컨텍스트 완전 격리</text>
+          <text x="400" y="219" text-anchor="middle" font-size="11" fill="#C2410C">한계: 동적 멀티턴 협업 어려움</text>
+          <text x="400" y="236" text-anchor="middle" font-size="11" fill="#525B6B">적합: 입력 분류 명확 · 병렬 조사</text>
+
+          <!-- Panel 3: Supervisor -->
+          <rect x="540" y="16" width="240" height="238" rx="8" fill="#FAF8F4" stroke="#C9C1B5"/>
+          <rect x="540" y="16" width="240" height="28" rx="8" fill="#3730A3"/>
+          <text x="660" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">3. 슈퍼바이저 (중앙 조율)</text>
+          <rect x="606" y="64" width="108" height="28" rx="5" fill="#EEF0FF" stroke="#3730A3" stroke-width="1.8"/>
+          <text x="660" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#3730A3">Supervisor</text>
+          <rect x="562" y="140" width="84" height="30" rx="5" fill="#FFFFFF" stroke="#3730A3"/>
+          <text x="604" y="159" text-anchor="middle" font-size="11" font-weight="700">Researcher</text>
+          <rect x="674" y="140" width="84" height="30" rx="5" fill="#FFFFFF" stroke="#3730A3"/>
+          <text x="716" y="159" text-anchor="middle" font-size="11" font-weight="700">Reviewer</text>
+          <line x1="636" y1="94" x2="608" y2="134" stroke="#14181F" stroke-width="1.4" marker-end="url(#arr-t)"/>
+          <line x1="618" y1="138" x2="646" y2="98" stroke="#3730A3" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arr-t)"/>
+          <line x1="684" y1="94" x2="712" y2="134" stroke="#14181F" stroke-width="1.4" marker-end="url(#arr-t)"/>
+          <line x1="702" y1="138" x2="674" y2="98" stroke="#3730A3" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arr-t)"/>
+          <text x="660" y="202" text-anchor="middle" font-size="11" font-weight="700">장점: 유연한 동적 분기 · 중앙 감사</text>
+          <text x="660" y="219" text-anchor="middle" font-size="11" fill="#C2410C">경고: 이력 누적 시 라우팅 저하 보고</text>
+          <text x="660" y="236" text-anchor="middle" font-size="11" fill="#525B6B">적합: 조건부 리뷰 · 승인 게이트</text>
+
+          <!-- Panel 4: Swarm -->
+          <rect x="800" y="16" width="240" height="238" rx="8" fill="#FAF8F4" stroke="#C9C1B5"/>
+          <rect x="800" y="16" width="240" height="28" rx="8" fill="#B45309"/>
+          <text x="920" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">4. 스웜 (Peer Handoff)</text>
+          <rect x="826" y="72" width="76" height="28" rx="5" fill="#FEF6E7" stroke="#B45309"/>
+          <text x="864" y="90" text-anchor="middle" font-size="11" font-weight="700">Agent A</text>
+          <rect x="938" y="72" width="76" height="28" rx="5" fill="#FEF6E7" stroke="#B45309"/>
+          <text x="976" y="90" text-anchor="middle" font-size="11" font-weight="700">Agent B</text>
+          <rect x="882" y="142" width="76" height="28" rx="5" fill="#FEF6E7" stroke="#B45309"/>
+          <text x="920" y="160" text-anchor="middle" font-size="11" font-weight="700">Agent C</text>
+          <line x1="906" y1="86" x2="932" y2="86" stroke="#14181F" stroke-width="1.4" marker-end="url(#arr-t)"/>
+          <line x1="964" y1="103" x2="934" y2="137" stroke="#14181F" stroke-width="1.4" marker-end="url(#arr-t)"/>
+          <line x1="906" y1="139" x2="876" y2="105" stroke="#14181F" stroke-width="1.4" marker-end="url(#arr-t)"/>
+          <text x="920" y="202" text-anchor="middle" font-size="11" font-weight="700">장점: 중앙 병목 제거 · 직접 전환</text>
+          <text x="920" y="219" text-anchor="middle" font-size="11" fill="#C2410C">한계: 순환 추적·상태 디버깅 난이도 ↑</text>
+          <text x="920" y="236" text-anchor="middle" font-size="11" fill="#525B6B">적합: 대등 전문가 간 대화 핸드오프</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Topology Escalation Criteria + OWASP ASI01-ASI10 Runtime Defense Map -->
+    <div class="grid-asym">
+      <div class="card accent-risk">
+        <div class="card-title">
+          <span>OWASP Agentic Top 10 (2026) 아키텍처 방어 매핑 (<code>ASI01</code>–<code>ASI10</code>)</span>
+          <span class="pill risk">전 항목 통제</span>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:540px;">
+            <thead>
+              <tr><th>코드</th><th>위협 유형 (OWASP 2026)</th><th>2027 아키텍처 대응 제어</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ASI01</code></td><td><strong>Agent Goal Hijack</strong></td><td>시스템/지시 계층 분리, 검증된 Context Platform 소스 고정</td></tr>
+              <tr><td><code>ASI02</code></td><td><strong>Tool Misuse &amp; Exploitation</strong></td><td><code>schema != permission</code> 런타임 인가, 파라미터 범위 검증</td></tr>
+              <tr><td><code>ASI03</code></td><td><strong>Identity &amp; Privilege Abuse</strong></td><td>동적 에이전트 신원(단기 토큰), 공유·정적 키 제거(G8 대응)</td></tr>
+              <tr><td><code>ASI04</code></td><td><strong>Agentic Supply Chain</strong></td><td>MCP 서버·SKILL.md·서드파티 플러그인 서명 및 허용 목록</td></tr>
+              <tr><td><code>ASI05</code></td><td><strong>Unexpected Code Exec (RCE)</strong></td><td>일회성 샌드박스에서 격리 실행: MicroVM(Firecracker, E2B) 또는 사용자 공간 커널 기반 컨테이너 샌드박스(<a href="https://gvisor.dev/docs/" target="_blank" rel="noopener">gVisor</a>). RCE 자체를 막기보다 호스트에 미치는 영향을 제한</td></tr>
+              <tr><td><code>ASI06</code></td><td><strong>Memory &amp; Context Poisoning</strong></td><td><code>raw</code>/<code>compiled</code> 분리, 스테이징 검증 후 메모리 승격</td></tr>
+              <tr><td><code>ASI07</code></td><td><strong>Insecure Inter-Agent Comm</strong></td><td>A2A Agent Card 검증, mTLS·서명된 태스크 페이로드</td></tr>
+              <tr><td><code>ASI08</code></td><td><strong>Cascading Failures</strong></td><td>회로 차단기, 서브그래프 실패 격리, 멱등/비멱등 재시도 구분</td></tr>
+              <tr><td><code>ASI09</code></td><td><strong>Human-Agent Trust Exploit</strong></td><td><code>SUSPENDED</code> HITL UI에 원문 근거·부작용 diff 명시</td></tr>
+              <tr><td><code>ASI10</code></td><td><strong>Rogue Agents</strong></td><td>예산·행동 이상 탐지 시 자동 권한 회수(Kill-Switch) &amp; AER 격리</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card accent-indigo">
+        <div class="card-title">
+          <span>루프 → 그래프 승격 4대 질문 &amp; 재시도 안전성</span>
+          <span class="pill indigo">설계 게이트</span>
+        </div>
+        <div class="card-sub">의미 없는 40노드 그래프(안티패턴)를 피하기 위한 승격 기준</div>
+        <ul class="tight">
+          <li><strong>Q1. 역할 분리:</strong> 리뷰어·병렬 조사자·거부권 검사자 등 상호 견제가 필요한가?</li>
+          <li><strong>Q2. 병렬성:</strong> <code>Send</code> 팬아웃으로 지연시간을 줄여야 하는가?</li>
+          <li><strong>Q3. 컨텍스트 격리:</strong> 서브그래프별로 도구 출력/이력을 차단해야 하는가?</li>
+          <li><strong>Q4. 타입드 핸드오프 계약:</strong> 노드 간 전달 스키마를 명확히 정의할 수 있는가? (불가 시 단일 루프 유지)</li>
+        </ul>
+        <div class="callout indigo" style="margin-top:12px; margin-bottom:0;">
+          <strong class="title">멱등성 vs 비멱등성 재시도 규칙</strong>
+          조회(GET/검색) 도구는 지수 백오프 자동 재시도를 허용하되, 결제·이메일 발송·DB 변경 등 <strong>비멱등 도구</strong>는 자동 재시도하지 않는다.
+          체크포인터와 <code>SUSPENDED</code> 승인만으로는 중복 실행을 막지 못한다. 외부 작업이 성공한 뒤 체크포인트 저장 전에 장애가 나면, 재개할 때 노드가 처음부터 다시 실행되기 때문이다. 재실행하려면 먼저 다음을 지킨다.
+          <ul class="tight" style="margin-top:6px;">
+            <li><strong>키 선(先)영속화:</strong> 외부 호출 전에 <code>idempotency_key</code>를 저장하고, 재시도에도 같은 키를 쓴다.</li>
+            <li><strong>외부 API의 중복 제거:</strong> 중복을 실제로 걸러내는 쪽은 결제·발송 시스템이다. 같은 키의 중복 요청을 제거하는지 확인한다.</li>
+            <li><strong>결과 불명 시 조회·대조:</strong> 타임아웃·장애로 결과를 모르면 재실행 전에 외부 시스템에서 실행 여부를 조회한다. 외부 시스템이 중복 제거나 조회를 지원하지 않으면 재실행하지 않고 사람에게 넘긴다.</li>
+          </ul>
+          <small>근거: <a href="https://docs.langchain.com/oss/python/langgraph/fault-tolerance" target="_blank" rel="noopener">LangGraph Fault tolerance</a></small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 03: PILLAR 3 - OPEN-SOURCE TRENDS -->
+  <section id="sec-03" class="atlas-section">
+    <div class="sec-header">
+      <div class="sec-title-group">
+        <span class="sec-code teal">03</span>
+        <h2>Pillar 3 · 오픈소스 동향: AAIF 표준화와 5계층 프로덕션 스택</h2>
+      </div>
+      <p class="sec-sub">2026–2027년 오픈소스 생태계는 Linux Foundation 산하 <strong>AAIF(Agentic AI Foundation)</strong>의 개방형 프로토콜(<code>MCP</code>·<code>A2A</code>·<code>AGENTS.md</code>)을 중심으로 수직 분업화되었다.</p>
+    </div>
+
+    <!-- VISUAL 03-A: 5-Layer Open-Source Agent Stack Map SVG -->
+    <div class="svg-frame">
+      <div class="card-title">
+        <span>도표 03-A · 2026–2027 오픈소스 AI 에이전트 5계층 생태계 스택 맵</span>
+        <span class="pill teal">SVG STACK MAP · 1060×360</span>
+      </div>
+      <div class="card-sub">프로토콜(AAIF) · 오케스트레이션 · 코딩/실행 샌드박스 · 관측/평가 · 추론 엔진의 검증된 오픈소스 계층 구조</div>
+      <div class="scroll-hint">← 좌우로 스크롤하여 5계층 오픈소스 스택을 확인하세요 →</div>
+      <div class="svg-scroll">
+        <svg class="wide-svg" viewBox="0 0 1060 360" role="img" aria-label="2026-2027 오픈소스 AI 에이전트 5계층 스택 맵">
+          <!-- Layer 5: Protocols & AAIF -->
+          <rect x="20" y="16" width="1020" height="58" rx="8" fill="#EEF0FF" stroke="#3730A3" stroke-width="1.6"/>
+          <rect x="20" y="16" width="190" height="58" rx="8" fill="#3730A3"/>
+          <text x="115" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">L5 · 표준 프로토콜</text>
+          <text x="115" y="58" text-anchor="middle" font-size="11" fill="#C7D2FE">AAIF (Linux Foundation)</text>
+
+          <rect x="226" y="25" width="188" height="40" rx="6" fill="#FFFFFF" stroke="#C4C7F8"/>
+          <text x="320" y="42" text-anchor="middle" font-size="11.5" font-weight="800">MCP (Agent ↔ Tool)</text>
+          <text x="320" y="57" text-anchor="middle" font-size="11" fill="#525B6B">stdio → Stateless HTTP</text>
+
+          <rect x="426" y="25" width="196" height="40" rx="6" fill="#FFFFFF" stroke="#C4C7F8"/>
+          <text x="524" y="42" text-anchor="middle" font-size="11.5" font-weight="800">A2A (Agent ↔ Agent)</text>
+          <text x="524" y="57" text-anchor="middle" font-size="11" fill="#525B6B">Agent Cards · JSON-RPC/SSE</text>
+
+          <rect x="634" y="25" width="196" height="40" rx="6" fill="#FFFFFF" stroke="#C4C7F8"/>
+          <text x="732" y="42" text-anchor="middle" font-size="11.5" font-weight="800">Agent Skills (SKILL.md)</text>
+          <text x="732" y="57" text-anchor="middle" font-size="11" fill="#525B6B">점진적 공개 · 실행 스크립트</text>
+
+          <rect x="842" y="25" width="184" height="40" rx="6" fill="#FFFFFF" stroke="#C4C7F8"/>
+          <text x="934" y="42" text-anchor="middle" font-size="11.5" font-weight="800">AGENTS.md &amp; gateway</text>
+          <text x="934" y="57" text-anchor="middle" font-size="11" fill="#525B6B">레포 계약 · 에이전트 게이트웨이</text>
+
+          <!-- Layer 4: Orchestration -->
+          <rect x="20" y="84" width="1020" height="62" rx="8" fill="#EBF9F7" stroke="#0F766E" stroke-width="1.6"/>
+          <rect x="20" y="84" width="190" height="62" rx="8" fill="#0F766E"/>
+          <text x="115" y="110" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">L4 · 오케스트레이션</text>
+          <text x="115" y="128" text-anchor="middle" font-size="11" fill="#CCFBF1">상태 · 그래프 · 핸드오프</text>
+
+          <rect x="226" y="93" width="152" height="44" rx="6" fill="#FFFFFF" stroke="#99E2D8"/>
+          <text x="302" y="111" text-anchor="middle" font-size="11.5" font-weight="800">LangGraph</text>
+          <text x="302" y="127" text-anchor="middle" font-size="11" fill="#525B6B">StateGraph · HITL 체크포인트</text>
+
+          <rect x="388" y="93" width="174" height="44" rx="6" fill="#FFFFFF" stroke="#99E2D8"/>
+          <text x="475" y="111" text-anchor="middle" font-size="11.5" font-weight="800">MS Agent Framework</text>
+          <text x="475" y="127" text-anchor="middle" font-size="11" fill="#525B6B">AutoGen+SK 통합 · .NET/Py/Go</text>
+
+          <rect x="572" y="93" width="132" height="44" rx="6" fill="#FFFFFF" stroke="#99E2D8"/>
+          <text x="638" y="111" text-anchor="middle" font-size="11.5" font-weight="800">CrewAI</text>
+          <text x="638" y="127" text-anchor="middle" font-size="11" fill="#525B6B">Role/Flow · A2A 호환</text>
+
+          <rect x="714" y="93" width="156" height="44" rx="6" fill="#FFFFFF" stroke="#99E2D8"/>
+          <text x="792" y="111" text-anchor="middle" font-size="11.5" font-weight="800">OpenAI / Claude SDK</text>
+          <text x="792" y="127" text-anchor="middle" font-size="11" fill="#525B6B">경량 핸드오프 · 서브에이전트</text>
+
+          <rect x="880" y="93" width="146" height="44" rx="6" fill="#FFFFFF" stroke="#99E2D8"/>
+          <text x="953" y="111" text-anchor="middle" font-size="11.5" font-weight="800">PydanticAI</text>
+          <text x="953" y="127" text-anchor="middle" font-size="11" fill="#525B6B">타입 안전 DI · 스키마 검증</text>
+
+          <!-- Layer 3: Coding & Sandboxing -->
+          <rect x="20" y="156" width="1020" height="58" rx="8" fill="#FFF1EB" stroke="#C2410C" stroke-width="1.6"/>
+          <rect x="20" y="156" width="190" height="58" rx="8" fill="#C2410C"/>
+          <text x="115" y="180" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">L3 · 코딩 &amp; 샌드박스</text>
+          <text x="115" y="198" text-anchor="middle" font-size="11" fill="#FFEDD5">실행 격리 · SDLC 하네스</text>
+
+          <rect x="226" y="165" width="256" height="40" rx="6" fill="#FFFFFF" stroke="#F5B89E"/>
+          <text x="354" y="182" text-anchor="middle" font-size="11.5" font-weight="800">OpenHands (구 All-Hands-AI)</text>
+          <text x="354" y="197" text-anchor="middle" font-size="11" fill="#525B6B">자율 SW 개발 하네스 · 이벤트 스트림</text>
+
+          <rect x="494" y="165" width="250" height="40" rx="6" fill="#FFFFFF" stroke="#F5B89E"/>
+          <text x="619" y="182" text-anchor="middle" font-size="11.5" font-weight="800">SWE-agent</text>
+          <text x="619" y="197" text-anchor="middle" font-size="11" fill="#525B6B">Agent-Computer Interface (ACI) 표준</text>
+
+          <rect x="756" y="165" width="270" height="40" rx="6" fill="#FFFFFF" stroke="#F5B89E"/>
+          <text x="891" y="182" text-anchor="middle" font-size="11.5" font-weight="800">E2B (Firecracker)</text>
+          <text x="891" y="197" text-anchor="middle" font-size="11" fill="#525B6B">밀리초 부팅 일회성 MicroVM 코드 샌드박스</text>
+
+          <!-- Layer 2: Observability & Eval -->
+          <rect x="20" y="224" width="1020" height="58" rx="8" fill="#FEF6E7" stroke="#B45309" stroke-width="1.6"/>
+          <rect x="20" y="224" width="190" height="58" rx="8" fill="#B45309"/>
+          <text x="115" y="248" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">L2 · 관측 &amp; 평가</text>
+          <text x="115" y="266" text-anchor="middle" font-size="11" fill="#FEF3C7">트레이싱 · 온라인 Eval</text>
+
+          <rect x="226" y="233" width="256" height="40" rx="6" fill="#FFFFFF" stroke="#F3CE8A"/>
+          <text x="354" y="250" text-anchor="middle" font-size="11.5" font-weight="800">OTel GenAI SemConv</text>
+          <text x="354" y="265" text-anchor="middle" font-size="11" fill="#525B6B">벤더 중립 gen_ai.* · MCP 스팬 규약</text>
+
+          <rect x="494" y="233" width="170" height="40" rx="6" fill="#FFFFFF" stroke="#F3CE8A"/>
+          <text x="579" y="250" text-anchor="middle" font-size="11.5" font-weight="800">OpenInference</text>
+          <text x="579" y="265" text-anchor="middle" font-size="11" fill="#525B6B">OTel 확장 에이전트 추적</text>
+
+          <rect x="676" y="233" width="170" height="40" rx="6" fill="#FFFFFF" stroke="#F3CE8A"/>
+          <text x="761" y="250" text-anchor="middle" font-size="11.5" font-weight="800">Langfuse (MIT)</text>
+          <text x="761" y="265" text-anchor="middle" font-size="11" fill="#525B6B">프로덕션 프롬프트·Eval</text>
+
+          <rect x="858" y="233" width="168" height="40" rx="6" fill="#FFFFFF" stroke="#F3CE8A"/>
+          <text x="942" y="250" text-anchor="middle" font-size="11.5" font-weight="800">Arize Phoenix</text>
+          <text x="942" y="265" text-anchor="middle" font-size="11" fill="#525B6B">로컬 우선 궤적 디버깅</text>
+
+          <!-- Layer 1: Inference Engine -->
+          <rect x="20" y="292" width="1020" height="54" rx="8" fill="#FAF8F4" stroke="#14181F" stroke-width="1.6"/>
+          <rect x="20" y="292" width="190" height="54" rx="8" fill="#14181F"/>
+          <text x="115" y="315" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">L1 · 추론 엔진</text>
+          <text x="115" y="333" text-anchor="middle" font-size="11" fill="#9CA6B8">KV 캐시 · 제약 디코딩</text>
+
+          <rect x="226" y="300" width="390" height="38" rx="6" fill="#FFFFFF" stroke="#C9C1B5"/>
+          <text x="421" y="316" text-anchor="middle" font-size="11.5" font-weight="800">SGLang (RadixAttention)</text>
+          <text x="421" y="331" text-anchor="middle" font-size="11" fill="#525B6B">기수 트리 기반 KV 프리픽스 재사용 → 멀티턴 에이전트 TTFT 대폭 절감</text>
+
+          <rect x="630" y="300" width="396" height="38" rx="6" fill="#FFFFFF" stroke="#C9C1B5"/>
+          <text x="828" y="316" text-anchor="middle" font-size="11.5" font-weight="800">vLLM (PagedAttention)</text>
+          <text x="828" y="331" text-anchor="middle" font-size="11" fill="#525B6B">200+ 모델 폭넓은 호환 · 표준 처리량 + JSON/Grammar 제약 디코딩</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- VISUAL 03-B: Framework & Stack Tradeoff Grid -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">
+        <span>도표 03-B · 주요 오픈소스 오케스트레이션 프레임워크 역량 &amp; 트레이드오프 비교</span>
+        <span class="pill muted">작성자 정성 판단 · 측정값 아님</span>
+      </div>
+      <div class="card-sub">점(●) 개수는 작성자가 공개 문서를 바탕으로 매긴 상대적 판단이다. 공통 채점 기준, 대상 버전, 벤치마크 측정 근거가 없으므로 점수로 순위를 정하지 말고, 도입 전에 사용할 버전으로 직접 검증해야 한다.</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>프레임워크 / SDK</th>
+              <th>상태 영속성 · HITL</th>
+              <th>타입 안전 · 계약</th>
+              <th>멀티에이전트 · A2A</th>
+              <th>도입 복잡도 · 트레이드오프</th>
+              <th>권장 워크로드 &amp; 공식 저장소</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>LangGraph</strong><br><small><code>langchain-ai/langgraph</code></small></td>
+              <td>
+                <div class="cap-bar" title="5/5"><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span></div>
+                <small>체크포인터·<code>interrupt_before</code></small>
+              </td>
+              <td>
+                <div class="cap-bar" title="4/5"><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot"></span></div>
+                <small><code>TypedDict</code>/Pydantic State</small>
+              </td>
+              <td>
+                <div class="cap-bar" title="5/5"><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span></div>
+                <small>서브그래프·Swarm·Send</small>
+              </td>
+              <td><span class="pill amber">중~상</span> 그래프 추상화 학습 비용 존재</td>
+              <td>장기 상태 유지·승인 게이트가 필수인 프로덕션 워크플로 (<a href="https://github.com/langchain-ai/langgraph" target="_blank" rel="noopener">GitHub</a>)</td>
+            </tr>
+            <tr>
+              <td><strong>MS Agent Framework</strong><br><small><code>microsoft/agent-framework</code></small></td>
+              <td>
+                <div class="cap-bar" title="4/5"><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot"></span></div>
+                <small>체크포인트·OTel 내장</small>
+              </td>
+              <td>
+                <div class="cap-bar" title="5/5"><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span></div>
+                <small>.NET / Python / Go 타입</small>
+              </td>
+              <td>
+                <div class="cap-bar" title="5/5"><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span></div>
+                <small>AutoGen+SK 통합 · A2A</small>
+              </td>
+              <td><span class="pill amber">중</span> 엔터프라이즈 통합 지향, 생태계 전환기</td>
+              <td>다언어(.NET/Py/Go) 사내 백엔드·MS 생태계 통합 (<a href="https://github.com/microsoft/agent-framework" target="_blank" rel="noopener">GitHub</a>)</td>
+            </tr>
+            <tr>
+              <td><strong>CrewAI</strong><br><small><code>crewAIInc/crewAI</code></small></td>
+              <td>
+                <div class="cap-bar" title="3/5"><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot"></span><span class="cap-dot"></span></div>
+                <small>Flows 기반 상태 제어</small>
+              </td>
+              <td>
+                <div class="cap-bar" title="3/5"><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot"></span><span class="cap-dot"></span></div>
+                <small>역할·목표 프롬프트 중심</small>
+              </td>
+              <td>
+                <div class="cap-bar" title="4/5"><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot"></span></div>
+                <small>Crew 위임 · A2A 상호운용</small>
+              </td>
+              <td><span class="pill teal">낮음</span> 빠른 프로토타이핑 vs 세밀한 그래프 통제 약함</td>
+              <td>역할 기반 리서치·콘텐츠 파이프라인 PoC (<a href="https://github.com/crewAIInc/crewAI" target="_blank" rel="noopener">GitHub</a>)</td>
+            </tr>
+            <tr>
+              <td><strong>OpenAI / Claude Agent SDK</strong><br><small>공식 경량 런타임 SDK</small></td>
+              <td>
+                <div class="cap-bar" title="3/5"><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot"></span><span class="cap-dot"></span></div>
+                <small>세션·가드레일 루프</small>
+              </td>
+              <td>
+                <div class="cap-bar" title="4/5"><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot"></span></div>
+                <small>Py/TS 스키마·도구 훅</small>
+              </td>
+              <td>
+                <div class="cap-bar" title="4/5"><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot"></span></div>
+                <small>핸드오프 · 서브에이전트 격리</small>
+              </td>
+              <td><span class="pill teal">낮음</span> 프레임워크 비대화 회피 vs 장기 DAG 오케스트레이션 한계</td>
+              <td>단일/서브에이전트 코딩·터미널 하네스 (<a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener">OpenAI</a> · <a href="https://github.com/anthropics/claude-agent-sdk-python" target="_blank" rel="noopener">Claude Py</a> · <a href="https://github.com/anthropics/claude-agent-sdk-typescript" target="_blank" rel="noopener">TS</a>)</td>
+            </tr>
+            <tr>
+              <td><strong>PydanticAI</strong><br><small><code>pydantic/pydantic-ai</code></small></td>
+              <td>
+                <div class="cap-bar" title="3/5"><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot"></span><span class="cap-dot"></span></div>
+                <small>구조화 그래프/재시도</small>
+              </td>
+              <td>
+                <div class="cap-bar" title="5/5"><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span><span class="cap-dot ind"></span></div>
+                <small>엄격한 DI · 정적 타입</small>
+              </td>
+              <td>
+                <div class="cap-bar" title="3/5"><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot on"></span><span class="cap-dot"></span><span class="cap-dot"></span></div>
+                <small>도구 위임 중심</small>
+              </td>
+              <td><span class="pill teal">낮~중</span> FastAPI 백엔드 친화적 vs 대규모 멀티팀 그래프 약함</td>
+              <td>엄격한 I/O 스키마·의존성 주입(DI) 서비스 에이전트 (<a href="https://github.com/pydantic/pydantic-ai" target="_blank" rel="noopener">GitHub</a>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Side-by-side Observability & Inference Tradeoff Cards -->
+    <div class="grid-2">
+      <div class="card accent-amber">
+        <div class="card-title">
+          <span>관측·평가 스택 트레이드오프: Langfuse vs Arize Phoenix</span>
+          <span class="pill amber">L2 · OBSERVABILITY</span>
+        </div>
+        <ul class="tight">
+          <li><strong>표준 기반 (OTel GenAI + OpenInference):</strong> 특정 SaaS에 락인되지 않으려면 <code>gen_ai.*</code> 시맨틱 규약(<a href="https://opentelemetry.io/docs/specs/semconv/gen-ai" target="_blank" rel="noopener">OTel</a>)과 <a href="https://github.com/Arize-ai/openinference" target="_blank" rel="noopener">OpenInference</a>로 스팬을 계측한다.</li>
+          <li><strong>Langfuse (MIT):</strong> 프롬프트 버전 관리, 데이터셋, 온라인 Eval, 비용 집계를 통합 운영하는 프로덕션 플랫폼 강점 (<a href="https://github.com/langfuse/langfuse" target="_blank" rel="noopener">GitHub</a>).</li>
+          <li><strong>Arize Phoenix:</strong> 로컬 우선(Local-first) 실행과 궤적(Trajectory)·임베딩 클러스터 디버깅이 가볍고 빠름 (<a href="https://github.com/Arize-ai/phoenix" target="_blank" rel="noopener">GitHub</a>).</li>
+        </ul>
+      </div>
+
+      <div class="card accent-indigo">
+        <div class="card-title">
+          <span>추론 엔진 트레이드오프: SGLang vs vLLM</span>
+          <span class="pill indigo">L1 · INFERENCE</span>
+        </div>
+        <ul class="tight">
+          <li><strong>에이전트 워크로드 특성:</strong> 멀티턴 ReAct 루프는 매 턴 수천 토큰의 시스템 프롬프트·도구 스키마·누적 이력을 반복 전송한다.</li>
+          <li><strong>SGLang (RadixAttention):</strong> 기수 트리(Radix Tree)로 KV 캐시 프리픽스를 자동 재사용해 멀티턴 에이전트의 TTFT(첫 토큰 지연)와 연산 비용을 크게 낮춤 (<a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">GitHub</a>).</li>
+          <li><strong>vLLM (PagedAttention):</strong> 200+ 모델 아키텍처 호환성과 성숙한 분산 서빙 생태계. 두 엔진 모두 <strong>제약 디코딩(Grammar/JSON)</strong>을 지원해 도구 호출 파싱 오류를 억제 (<a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener">GitHub</a>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 04: PILLAR 4 - TECHNICAL PARADIGMS -->
+  <section id="sec-04" class="atlas-section">
+    <div class="sec-header">
+      <div class="sec-title-group">
+        <span class="sec-code indigo">04</span>
+        <h2>Pillar 4 · 기술적 패러다임: 4대 축 전환과 비용–신뢰 균형점</h2>
+      </div>
+      <p class="sec-sub">2027년은 '프롬프트·좌석 과금·무제한 자율성'이라는 1세대 생성형 AI 문법이 종언을 고하고, <strong>하네스·시맨틱 컴파일·제한된 자율성·결과 기반 아키텍처</strong>로 재편되는 해다.</p>
+    </div>
+
+    <!-- VISUAL 04-A: 4-Axis Paradigm Shift Vector SVG -->
+    <div class="svg-frame">
+      <div class="card-title">
+        <span>도표 04-A · 2024–2025 레거시 패턴 → 2027 프로덕션 패러다임 4대 전환 벡터</span>
+        <span class="pill indigo">SVG PARADIGM VECTOR · 1060×330</span>
+      </div>
+      <div class="scroll-hint">← 좌우로 스크롤하여 4대 패러다임 전환 벡터를 확인하세요 →</div>
+      <div class="svg-scroll">
+        <svg class="wide-svg" viewBox="0 0 1060 330" role="img" aria-label="2024-2025 레거시 AI 패턴에서 2027 프로덕션 패러다임으로의 4대 축 전환">
+          <defs>
+            <marker id="arr-vec" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#3730A3"/>
+            </marker>
+          </defs>
+
+          <!-- Column Headers -->
+          <rect x="20" y="16" width="380" height="28" rx="5" fill="#F3EFE8" stroke="#C9C1B5"/>
+          <text x="210" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#525B6B">2024–2025 LEGACY PATTERN (1세대)</text>
+
+          <rect x="660" y="16" width="380" height="28" rx="5" fill="#EEF0FF" stroke="#3730A3"/>
+          <text x="850" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#3730A3">2027 PRODUCTION PARADIGM (2세대)</text>
+
+          <!-- Axis 1 -->
+          <rect x="20" y="58" width="380" height="56" rx="7" fill="#FFFFFF" stroke="#E2DDD5"/>
+          <text x="36" y="80" font-size="12.5" font-weight="800" fill="#525B6B">1. Prompt Engineering 중심</text>
+          <text x="36" y="99" font-size="11" fill="#525B6B">단일 긴 프롬프트에 지침·예시·상태를 모두 밀어 넣음</text>
+
+          <line x1="412" y1="86" x2="644" y2="86" stroke="#3730A3" stroke-width="2.2" marker-end="url(#arr-vec)"/>
+          <rect x="446" y="72" width="168" height="22" rx="11" fill="#EEF0FF" stroke="#C4C7F8"/>
+          <text x="530" y="87" text-anchor="middle" font-size="11" font-weight="800" fill="#3730A3">Agent = Model + Harness</text>
+
+          <rect x="660" y="58" width="380" height="56" rx="7" fill="#EBF9F7" stroke="#0F766E" stroke-width="1.5"/>
+          <text x="676" y="80" font-size="12.5" font-weight="800" fill="#0F766E">Context &amp; Harness Engineering</text>
+          <text x="676" y="99" font-size="11" fill="#14181F">실행 루프·검증 게이트·<tspan class="mono" font-weight="700">AGENTS.md</tspan> 지도·<tspan class="mono" font-weight="700">SKILL.md</tspan> 공개</text>
+
+          <!-- Axis 2 -->
+          <rect x="20" y="126" width="380" height="56" rx="7" fill="#FFFFFF" stroke="#E2DDD5"/>
+          <text x="36" y="148" font-size="12.5" font-weight="800" fill="#525B6B">2. Static Vector RAG (Top-K)</text>
+          <text x="36" y="167" font-size="11" fill="#525B6B">단순 청크 유사도 검색, 관계·출처·최신성 불명</text>
+
+          <line x1="412" y1="154" x2="644" y2="154" stroke="#3730A3" stroke-width="2.2" marker-end="url(#arr-vec)"/>
+          <rect x="446" y="140" width="168" height="22" rx="11" fill="#EBF9F7" stroke="#99E2D8"/>
+          <text x="530" y="155" text-anchor="middle" font-size="11" font-weight="800" fill="#0F766E">정확도 +80% · 비용 -60%</text>
+
+          <rect x="660" y="126" width="380" height="56" rx="7" fill="#EBF9F7" stroke="#0F766E" stroke-width="1.5"/>
+          <text x="676" y="148" font-size="12.5" font-weight="800" fill="#0F766E">Retrieval-as-Reasoning &amp; Compiled Wiki</text>
+          <text x="676" y="167" font-size="11" fill="#14181F"><tspan class="mono" font-weight="700">raw</tspan> 불변 근거 + 시맨틱 그래프 + 충분성 추적 검색</text>
+
+          <!-- Axis 3 -->
+          <rect x="20" y="194" width="380" height="56" rx="7" fill="#FFFFFF" stroke="#E2DDD5"/>
+          <text x="36" y="216" font-size="12.5" font-weight="800" fill="#525B6B">3. 무제한 자율성 / 획일적 통제</text>
+          <text x="36" y="235" font-size="11" fill="#525B6B">"전부 허용" 후 사고 발생(40% 강등) 또는 "전부 잠금"</text>
+
+          <line x1="412" y1="222" x2="644" y2="222" stroke="#3730A3" stroke-width="2.2" marker-end="url(#arr-vec)"/>
+          <rect x="446" y="208" width="168" height="22" rx="11" fill="#FFF1EB" stroke="#F5B89E"/>
+          <text x="530" y="223" text-anchor="middle" font-size="11" font-weight="800" fill="#C2410C">4단계 자율성 비례 통제</text>
+
+          <rect x="660" y="194" width="380" height="56" rx="7" fill="#EEF0FF" stroke="#3730A3" stroke-width="1.5"/>
+          <text x="676" y="216" font-size="12.5" font-weight="800" fill="#3730A3">Bounded Verifiable Workflows</text>
+          <text x="676" y="235" font-size="11" fill="#14181F">등급별 신뢰 경계 · 동적 신원 · 결정론적 검증 게이트</text>
+
+          <!-- Axis 4 -->
+          <rect x="20" y="262" width="380" height="56" rx="7" fill="#FFFFFF" stroke="#E2DDD5"/>
+          <text x="36" y="284" font-size="12.5" font-weight="800" fill="#525B6B">4. Seat-Based Copilot SaaS</text>
+          <text x="36" y="303" font-size="11" fill="#525B6B">사용자 수(좌석) 과금 · AI 기능 단순 덧씌우기(80% 마진 압박)</text>
+
+          <line x1="412" y1="290" x2="644" y2="290" stroke="#3730A3" stroke-width="2.2" marker-end="url(#arr-vec)"/>
+          <rect x="446" y="276" width="168" height="22" rx="11" fill="#FEF6E7" stroke="#F3CE8A"/>
+          <text x="530" y="291" text-anchor="middle" font-size="11" font-weight="800" fill="#B45309">$234B SaaS 지출 전환</text>
+
+          <rect x="660" y="262" width="380" height="56" rx="7" fill="#EEF0FF" stroke="#3730A3" stroke-width="1.5"/>
+          <text x="676" y="284" font-size="12.5" font-weight="800" fill="#3730A3">Outcome-Based &amp; Disposable Architecture</text>
+          <text x="676" y="303" font-size="11" fill="#14181F">결과 중심 워크플로 · 에이전트 접근 계약 · 교체 가능한 앱(80%)</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- VISUAL 04-B: Cost-Reliability-Autonomy Equilibrium Quadrant + Seats-to-Outcomes Shift -->
+    <div class="grid-asym">
+      <div class="svg-frame" style="margin-bottom:0;">
+        <div class="card-title">
+          <span>도표 04-B · 비용·신뢰성·자율성 균형 사분면 (2027 Production Sweet Spot)</span>
+          <span class="pill teal">260px QUADRANT</span>
+        </div>
+        <div class="card-sub">자율성이 높다고 프로덕션 가치가 높은 것이 아니다. 검증 엄격도와 비용 규율이 만나는 우상단 영역만이 살아남는다.</div>
+        <div class="scroll-hint">← 좌우로 스크롤하여 사분면 도표를 확인하세요 →</div>
+        <div class="svg-scroll">
+          <svg class="wide-svg-md" viewBox="0 0 640 260" width="100%" role="img" aria-label="비용 통제와 검증 거버넌스 엄격도에 따른 2027 AI 에이전트 균형 사분면">
+            <!-- Quadrant backgrounds -->
+            <rect x="58" y="20" width="276" height="104" fill="#FEF6E7" opacity="0.65"/>
+            <rect x="334" y="20" width="286" height="104" fill="#EBF9F7" stroke="#0F766E" stroke-width="1.5"/>
+            <rect x="58" y="124" width="276" height="104" fill="#FFF1EB" opacity="0.8"/>
+            <rect x="334" y="124" width="286" height="104" fill="#F3EFE8" opacity="0.7"/>
+
+            <!-- Axes -->
+            <line x1="58" y1="20" x2="58" y2="228" stroke="#14181F" stroke-width="1.6"/>
+            <line x1="58" y1="228" x2="620" y2="228" stroke="#14181F" stroke-width="1.6"/>
+            <line x1="334" y1="20" x2="334" y2="228" stroke="#C9C1B5" stroke-dasharray="4 3"/>
+            <line x1="58" y1="124" x2="620" y2="124" stroke="#C9C1B5" stroke-dasharray="4 3"/>
+
+            <!-- Axis Labels -->
+            <text x="28" y="124" text-anchor="middle" font-size="11" font-weight="800" transform="rotate(-90 28 124)">검증 · 거버넌스 엄격도 ↑</text>
+            <text x="339" y="248" text-anchor="middle" font-size="11" font-weight="800">토큰 비용 규율 · 지연 최적화 ↑</text>
+
+            <!-- Q3 Bottom-Left: 40%+ Canceled / 40% Demoted -->
+            <circle cx="196" cy="142" r="7" fill="#C2410C"/>
+            <text x="196" y="165" text-anchor="middle" font-size="12" font-weight="800" fill="#C2410C">데모 신기루 / 무통제 자율</text>
+            <text x="196" y="183" text-anchor="middle" font-size="11" fill="#14181F">G4(40%+ 취소) · G5(40% 강등)</text>
+            <text x="196" y="200" text-anchor="middle" font-size="11" fill="#525B6B">비용 폭증 + 거버넌스 공백</text>
+
+            <!-- Q2 Top-Left: Over-locked -->
+            <circle cx="196" cy="38" r="7" fill="#B45309"/>
+            <text x="196" y="61" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">과도한 잠금 (Brittle Bot)</text>
+            <text x="196" y="79" text-anchor="middle" font-size="11" fill="#14181F">획일적 4단계 강제 → ROI 저하</text>
+            <text x="196" y="96" text-anchor="middle" font-size="11" fill="#525B6B">모든 호출 수동 승인으로 지연 누적</text>
+
+            <!-- Q4 Bottom-Right: Cheap but unsafe -->
+            <circle cx="477" cy="142" r="7" fill="#525B6B"/>
+            <text x="477" y="165" text-anchor="middle" font-size="12" font-weight="800" fill="#525B6B">저비용 챗봇 / 에이전트 워싱</text>
+            <text x="477" y="183" text-anchor="middle" font-size="11" fill="#525B6B">자율 실행·검증 없는 단순 래퍼</text>
+            <text x="477" y="200" text-anchor="middle" font-size="11" fill="#525B6B">G6(~130 실체 벤더 외 다수)</text>
+
+            <!-- Q1 Top-Right: Sweet Spot -->
+            <circle cx="477" cy="40" r="9" fill="#0F766E" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="477" y="65" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F766E">2027 프로덕션 균형점</text>
+            <text x="477" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#14181F">제한된 고레버리지 하네스</text>
+            <text x="477" y="102" text-anchor="middle" font-size="11" fill="#0F766E">Workflow 우선 + 시맨틱 캐시 + 4단계 거버넌스</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card accent-indigo">
+        <div class="card-title">
+          <span>비즈니스·계약 패러다임: Seats → Outcomes (가트너 2026-04 / 07)</span>
+          <span class="pill risk">$234B 전환 위험</span>
+        </div>
+        <ul class="tight">
+          <li><strong>구매 기준 이동 (2028):</strong> 기업의 <strong>절반 이상(50%+)</strong>이 좌석당 코파일럿 구매를 중단하고, 검증 가능한 <strong>워크플로 결과(Outcomes)</strong>를 약속하는 플랫폼으로 이동.</li>
+          <li><strong>SaaS 대체와 마진 압박 (2030):</strong> 업무 앱 SW 지출 최대 <strong>$234B</strong>(SaaS의 ~20%)가 에이전트형 플랫폼으로 대체될 위험에 놓이며, 기존 앱에 AI만 덧씌운 레거시 벤더는 최대 <strong>80% 마진 압박</strong>에 직면.</li>
+          <li><strong>엔지니어링·계약 권고:</strong> 지금 갱신하는 SW 계약에 <strong>'에이전트 접근 권한(Agent Access Rights)'</strong>과 <strong>운영 학습 데이터 이식성</strong>을 명시해 신규 벤더 락인을 차단하라.</li>
+          <li><strong>테마 ③ 장기 민첩성 연결:</strong> 2030년 <strong>소버린 테크(75%+)</strong> 및 <strong>일회용 앱(80% 교체 가능)</strong> 추세에 맞춰 모델·프레임워크를 교체 가능한 AAIF 표준 계약(<code>MCP</code>·<code>A2A</code>) 뒤에 캡슐화한다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 05: EVIDENCE & SOURCE TRACEABILITY + CHECKLIST -->
+  <section id="sec-05" class="atlas-section">
+    <div class="sec-header">
+      <div class="sec-title-group">
+        <span class="sec-code">05</span>
+        <h2>실행 체크리스트 &amp; 3-Tier 근거 추적 매트릭스</h2>
+      </div>
+      <p class="sec-sub">내부 엔지니어링 착수 기준 6대 체크리스트와 모든 수치·표준·오픈소스 주장의 원천 출처 검증 테이블.</p>
+    </div>
+
+    <!-- 6-Item Readiness Checklist -->
+    <div class="checklist-grid">
+      <div class="check-item">
+        <div class="check-num">01</div>
+        <div>
+          <h4>측정 가능한 좁은 워크플로에서 시작 (G4 대응)</h4>
+          <p>가치 미입증이 40%+ 취소의 1순위 원인이다. 단일 패스 데모가 아닌 다회차 <code>pass^k</code>(k회 모두 성공)와 <code>τ-bench</code> 정책 준수율, 건당 비용을 baseline으로 고정하라.</p>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">02</div>
+        <div>
+          <h4>시맨틱 컨텍스트 플랫폼 &amp; <code>SKILL.md</code> 우선 구축 (G7 대응)</h4>
+          <p>모델 교체보다 <code>raw</code> 불변 원문과 검증된 시맨틱 위키 구축이 최대 +80% 정확도 / -60% 비용 레버리지를 제공한다. <code>SKILL.md</code>로 초기 토큰 점유를 100토큰대로 압축하라.</p>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">03</div>
+        <div>
+          <h4>Control vs Execution 분리 및 4단계 거버넌스 적용 (G5 대응)</h4>
+          <p>모든 에이전트에 동일 규칙을 적용하지 말고 1단계(범위 제한 데이터·인증·로그·기본 테스트)부터 4단계까지 신뢰 경계와 <code>SUSPENDED</code> 승인 게이트를 차등 설계하라.</p>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">04</div>
+        <div>
+          <h4>동적 신원 · 샌드박스 격리 · AER 루프 내재화 (G8 · ASI03/05/10 대응)</h4>
+          <p>공유 정적 키를 폐기하고 에이전트별 단기 권한을 발급하며, 코드/도구 실행은 MicroVM(Firecracker, E2B 등)이나 gVisor 컨테이너 샌드박스로 격리하고 예산·일탈 Kill-Switch를 부착하라.</p>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">05</div>
+        <div>
+          <h4>AAIF 개방형 표준 &amp; OTel 계측으로 벤더 락인 차단 (G6 대응)</h4>
+          <p>에이전트-도구(<code>MCP</code>)와 에이전트-에이전트(<code>A2A</code>) 경계, <code>gen_ai.*</code> OTel 추적을 고정해 '에이전트 워싱' 벤더(~130 실체 외)와 프레임워크 교체 비용을 제거하라.</p>
+        </div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">06</div>
+        <div>
+          <h4>토큰 예산 상한 · SW 에이전트 접근권 계약 반영 (G3 · G10 · Market Shift)</h4>
+          <p>대외 AI의 비용 소진 공격(80% 위험)에 대비한 하드 캡을 적용하고, 사내 SW 계약에 에이전트 접근권과 운영 학습 데이터 주권을 선반영하라.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Epistemic Disclosure -->
+    <div class="callout amber">
+      <strong class="title">2차 검증 범위 및 불확실성 고지 (research/gartner-2027-ai-agents.html §09 기준)</strong>
+      <strong>G3 지출 전망</strong>(에이전트·어시스턴트 <code>$67B</code>, 전체 AI <code>$4.05T</code>, 인프라 <code>59%</code>)은 2026-11-12자 공개 보도자료의 표와 대조해 확인했습니다(2026-12-20). 유료 리포트 원문은 열람하지 않았습니다.
+      <code>gartner.com</code>은 자동 접근을 차단하는 경우가 있어(<strong>HTTP 403</strong>), 그 밖의 가트너 수치는 <code>research/gartner-2027-ai-agents.html</code>에 기록된 가트너 보도자료 제목·URL 및 Network World·CDOTrends 등 다수 언론 보도의 대조 검증을 그대로 승계했습니다.
+      특히 항간에 유통되는 <strong>"2027년까지 기업 80%가 AI 에이전트 도입"</strong> 주장은 가트너 원문 확인이 불가해 <strong>미확인(본문 사실 미사용)</strong>으로 분류했습니다.
+    </div>
+
+    <!-- 3-Tier Source Traceability Matrix -->
+    <div class="card">
+      <div class="card-title">
+        <span>표 05-1 · 3-Tier 근거 추적 매트릭스 (Gartner · 검증된 외부 동향/OSS · 내부 엔지니어링 문서)</span>
+        <span class="pill teal">FULL TRACEABILITY</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>계층 (Tier)</th>
+              <th>항목 / 핵심 주장 / 표준</th>
+              <th>시점 / 분모 / 핵심 수치</th>
+              <th>확인 수준 · 출처 링크</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Tier A: Gartner -->
+            <tr>
+              <td><span class="pill indigo">Tier A · Gartner</span></td>
+              <td><strong>G1 · 5단계 진화 &amp; 협업 에이전트</strong> (2025-08-26)</td>
+              <td>2025(&lt;5%) → 2026(40%) → 2027(<strong>1/3 협업</strong>) → 2028(33%/15%) → 2029(50%+) → 2035 최선($450B+ / 30%)</td>
+              <td><span class="pill teal">제목 일치 + 다수 보도</span> <a href="https://www.gartner.com/en/newsroom/press-releases/2025-08-26-gartner-predicts-40-percent-of-enterprise-apps-will-feature-task-specific-ai-agents-by-2026-up-from-less-than-5-percent-in-2025" target="_blank" rel="noopener">Gartner PR</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill indigo">Tier A · Gartner</span></td>
+              <td><strong>G2 · 비즈니스 의사결정 증강·자동화</strong> (2025-06-17)</td>
+              <td>2027년 비즈니스 의사결정의 <strong>50%</strong></td>
+              <td><span class="pill teal">다수 보도 일치</span> <a href="https://www.gartner.com/en/newsroom/press-releases/2025-06-17-gartner-announces-top-data-and-analytics-predictions" target="_blank" rel="noopener">Gartner D&amp;A</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill indigo">Tier A · Gartner</span></td>
+              <td><strong>G3 · 에이전트 지출 vs 전체 AI</strong> (2026-11-12)</td>
+              <td>2027 <strong>$67B</strong> (2026 $30B의 ×2.2) / 전체 AI <strong>$4.05T</strong>(인프라 59%) 중 ~1.7% (임베디드 ~$380B 별도 범주)</td>
+              <td><span class="pill teal">보도자료 수치 확인</span> <a href="https://www.gartner.com/en/newsroom/press-releases/2026-11-12-gartner-forecasts-artificial-intelligence-infrastructure-spending-to-represent-59-percent-of-total-global-artificial-intelligence-spending-in-2027" target="_blank" rel="noopener">Gartner Spend</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill indigo">Tier A · Gartner</span></td>
+              <td><strong>G4 · 프로젝트 취소 &amp; G6 에이전트 워싱</strong> (2025-06-25)</td>
+              <td>2027 말 <strong>40%+ 프로젝트 취소</strong> · 실체 벤더 <strong>~130개</strong> · 웨비나 설문 3,412명(31% 관망)</td>
+              <td><span class="pill teal">제목 일치 + 다수 보도</span> <a href="https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027" target="_blank" rel="noopener">Gartner PR</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill indigo">Tier A · Gartner</span></td>
+              <td><strong>G5 · 기업 강등·폐기 &amp; 4단계 거버넌스</strong> (2026-05-26)</td>
+              <td>2027 <strong>40% 기업</strong> 강등·폐기 (G4와 분모 구분) · Tier 1 4개 통제 인용(Tier 2–4 원칙 수준)</td>
+              <td><span class="pill teal">제목 일치 + 다수 보도</span> <a href="https://www.marketscreener.com/news/gartner-says-applying-uniform-governance-across-ai-agents-will-lead-to-enterprise-ai-agent-failure-ce7f5ad3d989f12d" target="_blank" rel="noopener">MarketScreener 전재</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill indigo">Tier A · Gartner</span></td>
+              <td><strong>G7/G8/G9 · 2027 10대 전략 기술 트렌드</strong> (2026-10-20)</td>
+              <td>시맨틱 최대 <strong>+80% 정확도 / -60% 비용</strong>(2027), <strong>25% 보안 침해</strong>(2028), <strong>20% 공개 커밋</strong>(2026 말), 3테마 10트렌드(AER 50일→&lt;48h 포함)</td>
+              <td><span class="pill teal">본문 확인</span> <a href="https://www.networkworld.com/article/4238030/gartners-top-tech-trends-for-2027-expand-and-accelerate.html" target="_blank" rel="noopener">Network World</a> · <a href="https://www.cdotrends.com/story/5195/gartners-2027-tech-trends-turn-governing-ai-agents" target="_blank" rel="noopener">CDOTrends</a> · <a href="https://www.cio.com/article/4238175/" target="_blank" rel="noopener">CIO KR</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill indigo">Tier A · Gartner</span></td>
+              <td><strong>G10 · 전략 예측 &amp; 하이프 사이클 &amp; 시장 전환</strong></td>
+              <td>2030 <strong>100억+ 에이전트</strong>·비용 소진 <strong>80%</strong>(2026-09-15) / 2026 기대의 정점 / 2028 50%+ 결과 과금 · 2030 <strong>$234B</strong> 위험 · 마진 <strong>80%</strong> 압박</td>
+              <td><span class="pill amber">보도·요약 확인</span> <a href="https://www.gartner.com/en/newsroom/press-releases/2026-09-15-gartner-unveils-top-strategic-predictions-for-2027-and-beyond" target="_blank" rel="noopener">Predictions</a> · <a href="https://www.gartner.com/en/articles/hype-cycle-for-agentic-ai" target="_blank" rel="noopener">Hype Cycle</a> · <a href="https://www.gartner.com/en/newsroom/press-releases/2026-04-02-gartner-expects-most-enterprises-to-abandon-assistive-ai-for-outcome-focused-workflow-by-2028" target="_blank" rel="noopener">2026-04-02</a> · <a href="https://www.gartner.com/en/newsroom/press-releases/2026-07-01-gartner-says-us-dollars-234-billion-in-enterprise-application-software-spend-is-at-risk-from-agentic-artificial-intelligence" target="_blank" rel="noopener">2026-07-01</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill risk">Tier A · 배제</span></td>
+              <td><strong>"2027년까지 기업 80%가 AI 에이전트 도입"</strong></td>
+              <td>가트너 원문 확인 불가 — <strong>본문 사실에서 배제</strong></td>
+              <td><span class="pill risk">미확인 — 본문 미사용</span> (<code>research/gartner-2027-ai-agents.html</code> §09)</td>
+            </tr>
+
+            <!-- Tier B: External Trends & OSS -->
+            <tr>
+              <td><span class="pill teal">Tier B · 방법론</span></td>
+              <td><strong>Building Effective Agents / Context Engineering / Agent Skills / Harness</strong></td>
+              <td>Workflow vs Agent · Write/Select/Compress/Isolate · <code>SKILL.md</code> · <code>Agent = Model + Harness</code></td>
+              <td><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic Agents</a> · <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Context Eng</a> · <a href="https://blog.langchain.com/context-engineering-for-agents/" target="_blank" rel="noopener">LangChain</a> · <a href="https://agentskills.io" target="_blank" rel="noopener">agentskills.io</a> · <a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener">OpenAI Harness</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill teal">Tier B · 표준/보안</span></td>
+              <td><strong>AAIF · MCP · A2A · OWASP Top 10 for Agentic Apps (2026)</strong></td>
+              <td>Linux Foundation AAIF · Stateless HTTP MCP · A2A Agent Cards · <code>ASI01</code>–<code>ASI10</code>(Rogue Agents 포함)</td>
+              <td><a href="https://aaif.io" target="_blank" rel="noopener">aaif.io</a> · <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">MCP</a> · <a href="https://a2a-protocol.org" target="_blank" rel="noopener">A2A</a> · <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener">OWASP ASI01–10</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill teal">Tier B · OSS 런타임</span></td>
+              <td><strong>오케스트레이션 · 코딩/샌드박스 · 관측 · 추론 OSS</strong></td>
+              <td>LangGraph · MS Agent Framework · CrewAI · OpenAI/Claude SDK · PydanticAI · OpenHands/SWE-agent/E2B · OTel/OpenInference/Langfuse/Phoenix · SGLang/vLLM</td>
+              <td><a href="https://github.com/OpenHands/OpenHands" target="_blank" rel="noopener">OpenHands</a> · <a href="https://github.com/SWE-agent/SWE-agent" target="_blank" rel="noopener">SWE-agent</a> · <a href="https://github.com/e2b-dev/e2b" target="_blank" rel="noopener">E2B</a> · <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai" target="_blank" rel="noopener">OTel GenAI</a> · <a href="https://github.com/langfuse/langfuse" target="_blank" rel="noopener">Langfuse</a> · <a href="https://github.com/Arize-ai/phoenix" target="_blank" rel="noopener">Phoenix</a> · <a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">SGLang</a> · <a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener">vLLM</a></td>
+            </tr>
+            <tr>
+              <td><span class="pill teal">Tier B · 평가</span></td>
+              <td><strong>벤치마크 전환 계보</strong></td>
+              <td><code>SWE-bench</code> → <code>SWE-bench Pro</code> · <code>OSWorld</code> → 2.0 · <code>τ-bench</code> · <code>GAIA</code></td>
+              <td><a href="https://github.com/SWE-bench/SWE-bench" target="_blank" rel="noopener">SWE-bench</a> · <a href="https://github.com/scaleapi/SWE-bench_Pro-os" target="_blank" rel="noopener">SWE-bench Pro</a> · <a href="https://huggingface.co/datasets/ScaleAI/SWE-bench_Pro" target="_blank" rel="noopener">HF Pro</a> · <a href="https://github.com/xlang-ai/OSWorld" target="_blank" rel="noopener">OSWorld</a> · <a href="https://github.com/sierra-research/tau-bench" target="_blank" rel="noopener">τ-bench</a> · <a href="https://huggingface.co/datasets/gaia-benchmark/GAIA" target="_blank" rel="noopener">GAIA</a></td>
+            </tr>
+
+            <!-- Tier C: Internal Workspace References -->
+            <tr>
+              <td><span class="pill muted">Tier C · 내부 문서</span></td>
+              <td><strong>내부 아키텍처·그래프·지식층 참고 자료</strong></td>
+              <td><strong>2차 인용·일반화 불가:</strong> 상태 장애 60%+(<a href="https://eastondev.com/blog/en/posts/ai/20260424-langgraph-agent-architecture/" target="_blank" rel="noopener">Easton 블로그</a>가 LangChain 보고서를 인용했으나, <a href="https://www.langchain.com/state-of-agent-engineering" target="_blank" rel="noopener">현재 공개된 보고서 페이지</a>에서는 해당 수치 미확인) / 8~12회 왕복 후 라우팅 열화(<a href="https://www.augmentcode.com/guides/swarm-vs-supervisor" target="_blank" rel="noopener">Augment Code</a>, 표본·실험 조건 미제시)<br>Control vs Execution &amp; <code>SUSPENDED</code> · Provenance-first <code>raw</code> vs <code>compiled</code>(~21x 컴파일/쿼리 맥락)</td>
+              <td><code>engineering/graph/graph-engineering-guide-summary.md</code> · <code>usage/ai-agent-architecture.html</code> · <code>llm-wiki/LLM-Wiki_2026_Trend_and_Development_Guide_KO.html</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="atlas-footer">
+    <span><strong>2027 AI 에이전트 엔지니어링 리포트</strong> · Internal Engineering Synthesis (작성일 2026-12-20)</span>
+    <span>원천 근거: <code>research/gartner-2027-ai-agents.html</code> (G3는 공개 보도자료 대조, 그 외 2차 검증) + 2025–2026 검증된 외부 표준·OSS + 내부 엔지니어링 가이드</span>
+  </footer>
+</main>
+
+<div id="atlas-tip" role="tooltip"></div>
+
+<script>
+  (function () {
+    // 0. Sync scroll-margin-top with dynamic sticky nav height
+    var navWrap = document.querySelector('.top-nav-wrap');
+    var sections = document.querySelectorAll('.atlas-section');
+    function syncScrollMargin() {
+      if (!navWrap) return;
+      var offset = Math.ceil(navWrap.offsetHeight) + 14;
+      sections.forEach(function (sec) {
+        sec.style.scrollMarginTop = offset + 'px';
+      });
+    }
+    syncScrollMargin();
+    window.addEventListener('load', syncScrollMargin);
+    window.addEventListener('resize', syncScrollMargin);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncScrollMargin);
+    }
+
+    // 1. Pillar Focus Filter
+    var filterBtns = document.querySelectorAll('.filter-btn');
+    var anchorLinks = document.querySelectorAll('#anchorLinks a');
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-filter');
+        filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+
+        sections.forEach(function (sec) {
+          if (target === 'all' || sec.id === target) {
+            sec.classList.remove('is-hidden');
+          } else {
+            sec.classList.add('is-hidden');
+          }
+        });
+
+        anchorLinks.forEach(function (a) {
+          var hrefId = a.getAttribute('href').replace('#', '');
+          a.classList.toggle('active', target === 'all' ? hrefId === 'sec-00' : hrefId === target);
+        });
+      });
+    });
+
+    // Anchor click ensures section is visible if filtered
+    anchorLinks.forEach(function (a) {
+      a.addEventListener('click', function () {
+        var allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+        if (allBtn && !allBtn.classList.contains('is-active')) {
+          allBtn.click();
+        }
+        anchorLinks.forEach(function (link) { link.classList.remove('active'); });
+        a.classList.add('active');
+      });
+    });
+
+    // 2. Bottleneck card interactive highlight (cards + SVG 00-A nodes)
+    var bnCards = document.querySelectorAll('.bn-card');
+    var svgNodes = document.querySelectorAll('.causal-node');
+    bnCards.forEach(function (card) {
+      card.addEventListener('click', function () {
+        var bnId = card.getAttribute('data-bn');
+        var wasSelected = card.classList.contains('selected');
+        bnCards.forEach(function (c) { c.classList.remove('selected'); });
+        svgNodes.forEach(function (n) {
+          var box = n.querySelector('rect');
+          if (box) {
+            box.setAttribute('fill', '#FFFFFF');
+            box.setAttribute('stroke', '#E2DDD5');
+            box.setAttribute('stroke-width', '1.5');
+          }
+        });
+        if (!wasSelected) {
+          card.classList.add('selected');
+          svgNodes.forEach(function (n) {
+            if (n.getAttribute('data-bn') === bnId) {
+              var box = n.querySelector('rect');
+              if (box) {
+                box.setAttribute('fill', '#FFF1EB');
+                box.setAttribute('stroke', '#C2410C');
+                box.setAttribute('stroke-width', '2.4');
+              }
+            }
+          });
+        }
+      });
+    });
+
+    // 3. Lightweight tooltip for [data-tip]
+    var tip = document.getElementById('atlas-tip');
+    function showTip(e) {
+      var txt = e.currentTarget.getAttribute('data-tip');
+      if (!txt) return;
+      tip.textContent = txt;
+      tip.style.opacity = '1';
+      moveTip(e);
+    }
+    function moveTip(e) {
+      var x = e.clientX || 0;
+      var y = e.clientY || 0;
+      if (x === 0 && y === 0) {
+        var rect = e.currentTarget.getBoundingClientRect();
+        x = rect.left + rect.width / 2;
+        y = rect.top;
+      }
+      var w = tip.offsetWidth;
+      var h = tip.offsetHeight;
+      var left = Math.min(window.innerWidth - w - 10, Math.max(10, x + 12));
+      var top = y - h - 12 < 8 ? y + 16 : y - h - 12;
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+    }
+    function hideTip() {
+      tip.style.opacity = '0';
+    }
+    document.querySelectorAll('[data-tip]').forEach(function (el) {
+      el.addEventListener('mouseenter', showTip);
+      el.addEventListener('mousemove', moveTip);
+      el.addEventListener('mouseleave', hideTip);
+      el.addEventListener('focus', showTip);
+      el.addEventListener('blur', hideTip);
+    });
+  })();
+</script>
+</body>
+</html>
