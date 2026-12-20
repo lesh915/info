@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Antigravity 슬래시 명령어 정리 / Slash Commands Reference</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --text:#1f2430; --muted:#667085; --line:#e4e7ec; --accent:#2f5fe0; --code:#eef2ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12141a; --card:#1b1e27; --text:#e8eaf0; --muted:#98a2b3; --line:#2c3040; --accent:#7c9bff; --code:#252a3d; }
+    .tag.paid { background:#3a2a12; color:#fdb022; }
+    .tag.rm { background:#3d1a17; color:#fda29b; }
+    .tag.free { background:#12301d; color:#6ce9a6; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header, main { max-width:1100px; margin:0 auto; padding:0 20px; }
+  header { padding-top:36px; }
+  h1 { margin:0 0 6px; font-size:28px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  nav a { padding:5px 12px; border:1px solid var(--line); border-radius:999px; text-decoration:none; color:var(--accent); background:var(--card); font-size:14px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:22px; }
+  h2 { margin-top:0; font-size:20px; border-left:4px solid var(--accent); padding-left:10px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  thead th { color:var(--muted); font-weight:600; white-space:nowrap; }
+  tbody th { color:var(--text); font-weight:400; }
+  code { background:var(--code); padding:1px 6px; border-radius:5px; font-family:Consolas,"Cascadia Mono",monospace; font-size:13px; overflow-wrap:anywhere; }
+  td:first-child code, th[scope=row] code { white-space:nowrap; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:999px; background:var(--code); color:var(--accent); margin-right:4px; white-space:nowrap; }
+  .tag.paid { background:#fff3e0; color:#b54708; }
+  .tag.rm { background:#fee4e2; color:#b42318; }
+  .tag.free { background:#e6f4ea; color:#146c2e; }
+  .note { background:var(--code); border-radius:8px; padding:10px 14px; font-size:14px; margin:12px 0 0; }
+  .tablewrap { overflow-x:auto; }
+  .en { display:block; color:var(--muted); font-size:13px; margin-top:3px; }
+  li .en { margin-bottom:4px; }
+  .en-i { color:var(--muted); font-weight:400; font-size:.8em; }
+  .note .en { margin-top:6px; }
+  .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  footer { max-width:1100px; margin:0 auto; padding:0 20px 40px; color:var(--muted); font-size:13px; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Google Antigravity 슬래시 명령어 정리 <span class="en-i" lang="en">Slash Commands Reference</span></h1>
+  <p class="sub">App / CLI(<code>agy</code>) / IDE 확장 / Web에서 프롬프트에 <code>/</code>를 입력하면 열리는 명령어 메뉴 기준 · 작성일 <time datetime="2026-12-19">2026-12-19</time><span class="en" lang="en">Based on the command menu that opens when you type <code>/</code> in the prompt of the App, CLI (<code>agy</code>), IDE extensions, and Web. Written 2026-12-19.</span></p>
+  <nav aria-label="목차">
+    <a href="#core">1. 에이전트 워크플로 명령어 · 1. Agent workflow commands</a>
+    <a href="#tools">2. 도구·설정·세션 명령어 · 2. Tool, settings &amp; session commands</a>
+    <a href="#cli">3. CLI(TUI) 명령어 · 3. CLI (TUI) commands</a>
+    <a href="#custom">4. 스킬·커스텀 슬래시 명령어 · 4. Skills &amp; custom commands</a>
+    <a href="#keys">5. 주요 단축키 (CLI) · 5. Key shortcuts (CLI)</a>
+  </nav>
+</header>
+<main>
+
+<section id="core">
+  <h2>1. 에이전트 워크플로 명령어 <span class="en-i" lang="en">Agent workflow commands</span></h2>
+  <p>작업 방식을 바꾸는 핵심 명령어입니다. 대부분 App·CLI·IDE 확장에서 공통으로 동작합니다.<span class="en" lang="en">Core commands that change how the agent works. Most work across the App, CLI, and IDE extensions.</span></p>
+  <div class="tablewrap"><table>
+    <caption class="sr-only">1. 에이전트 워크플로 명령어</caption>
+    <thead><tr><th scope="col">명령어 <span lang="en">/ Command</span></th><th scope="col">인자 / 별칭 <span lang="en">/ Arguments / aliases</span></th><th scope="col">설명 <span lang="en">/ Description</span></th><th scope="col">사용 환경 <span lang="en">/ Available in</span></th></tr></thead>
+    <tbody>
+    <tr><th scope="row"><code>/plan</code></th><td><code>[task]</code></td><td>코드베이스를 탐색하고 요구사항을 확인한 뒤, 수정 전에 검토 가능한 구현 계획을 작성합니다.<span class="en" lang="en">Explores the codebase, clarifies requirements, and drafts a reviewable implementation plan before any edits.</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/grill-me</code></th><td><code>[task]</code></td><td>작업 시작 전에 추천 답변과 함께 질문을 하나씩 던져 요구사항을 구체화합니다.<span class="en" lang="en">Interviews you one question at a time, with a recommended answer for each, before work starts.</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/goal</code></th><td><code>&lt;objective&gt;</code></td><td>목표가 검증되어 완료될 때까지 단계마다 멈추지 않고 자율적으로 작업합니다. 도구 실행·아티팩트 검토 등 기존 승인 정책은 그대로 적용됩니다.<span class="en" lang="en">Works autonomously, without stopping between steps, until the goal is verified complete. Existing approval policies for tool execution and artifact review still apply.</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/boost</code></th><td><code>&lt;task&gt;</code></td><td>어려운 버그·레이스 컨디션·알고리즘에 멀티 에이전트 심층 추론을 적용합니다. <span class="tag paid">유료 플랜</span><span class="en" lang="en">Runs multi-agent deep reasoning on hard bugs, race conditions, and algorithms. Paid plans only.</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/swarm</code></th><td><code>&lt;task&gt;</code></td><td>이름 붙은 에이전트들과 검증 에이전트가 공유 메시지 보드에서 협업해 작업을 분담합니다. <code>/swarm board</code>로 라이브 보드를 엽니다. <span class="tag free">모든 플랜</span><span class="en" lang="en">Splits a task between named agents and a verifier that coordinate on a shared message board. <code>/swarm board</code> opens the live board. All plans.</span></td><td>App, CLI, Web</td></tr>
+    <tr><th scope="row"><code>/teamwork</code></th><td><code>&lt;task&gt;</code></td><td>수일 단위 프로젝트·마이그레이션·리서치를 위한 에이전트 팀을 시작합니다. <span class="tag paid">유료 플랜</span><span class="en" lang="en">Starts a team of agents for multi-day projects, migrations, and research. Paid plans only.</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/run-workflow</code></th><td>—</td><td>여러 에이전트를 병렬·순차 단계로 오케스트레이션하는 스크립트를 작성해 실행합니다. <span class="tag free">모든 플랜</span><span class="en" lang="en">Writes and runs a script that orchestrates many agents in parallel and sequential phases. All plans.</span></td><td>App, CLI</td></tr>
+    <tr><th scope="row"><code>/browser</code></th><td><code>&lt;task&gt;</code></td><td>UI 테스트, 스크린샷, 웹 점검을 브라우저 서브에이전트(내장 브라우저 또는 Chrome)에 위임합니다.<span class="en" lang="en">Hands UI testing, screenshots, and web checks to a browser subagent (built-in browser or Chrome).</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/schedule</code></th><td><code>&lt;when&gt; &lt;task&gt;</code></td><td>같은 대화에서 나중에(1회 또는 cron 반복) 에이전트를 깨웁니다. 예를 들어 <code>"0 9 * * 1-5"</code> 뒤에 지시문을 붙여 평일 오전 9시마다 실행할 수 있습니다.<span class="en" lang="en">Wakes the agent later in the same conversation, once or on a cron schedule. For example, <code>"0 9 * * 1-5"</code> plus instructions runs on weekdays at 9 AM.</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/automation</code></th><td>—</td><td>Automations 탭에서 관리하는 반복 백그라운드 작업을 설정합니다.<span class="en" lang="en">Sets up a recurring background task managed in the Automations tab.</span></td><td>App, Web</td></tr>
+    <tr><th scope="row"><code>/btw</code></th><td><code>&lt;query&gt;</code></td><td>진행 중인 작업을 방해하거나 기록을 늘리지 않고, 읽기 전용 포크에서 곁가지 질문에 답합니다.<span class="en" lang="en">Answers a side question in a read-only fork of the conversation, without interrupting the agent or adding to its history.</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/learn</code></th><td><code>[instruction]</code></td><td>세션 중 받은 교정 내용을 검토 후 규칙(rule) 또는 스킬로 저장합니다.<span class="en" lang="en">Turns corrections made during the session into rules or skills, after you review and approve a proposal.</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/generative_ui</code></th><td>—</td><td>사이드 패널 또는 인라인에 다이어그램·차트·설명용 인터랙티브 위젯을 만듭니다.<span class="en" lang="en">Builds an interactive widget (diagram, chart, or explainer) in the side panel or inline.</span></td><td>App</td></tr>
+    <tr><th scope="row"><code>/voice</code></th><td><code>[live|dictate]</code><br>관련: <code>/record</code> (항상 받아쓰기)</td><td>음성으로 에이전트와 대화하거나(<code>/voice live</code>) 실시간 전사로 프롬프트를 받아쓰기합니다(<code>/voice dictate</code>). <code>/record</code>는 항상 받아쓰기로 실행됩니다. 음성 종류·재생 속도·전이중(full duplex) 등은 설정의 <code>voice</code> 항목에서 바꿉니다.<span class="en" lang="en">Talks with the agent aloud (<code>/voice live</code>) or dictates a prompt with a live transcript (<code>/voice dictate</code>). <code>/record</code> always dictates. Voice, playback speed, and full duplex are configured under the <code>voice</code> settings.</span></td><td>CLI</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">명령어는 공백이나 줄바꿈으로 구분해 연달아 쓸 수 있습니다. 예: <code>/plan /grill-me 로그인 기능 추가</code> — 첫 번째 일반 단어부터가 프롬프트로 취급됩니다.<span class="en" lang="en">Commands can be chained, separated by spaces or newlines. Example: <code>/plan /grill-me add a login feature</code>. Everything from the first non-command word onward is treated as the prompt.</span></p>
+</section>
+
+<section id="tools">
+  <h2>2. 도구·설정·세션 명령어 <span class="en-i" lang="en">Tool, settings &amp; session commands</span></h2>
+  <div class="tablewrap"><table>
+    <caption class="sr-only">2. 도구·설정·세션 명령어</caption>
+    <thead><tr><th scope="col">명령어 <span lang="en">/ Command</span></th><th scope="col">인자 / 별칭 <span lang="en">/ Arguments / aliases</span></th><th scope="col">설명 <span lang="en">/ Description</span></th><th scope="col">사용 환경 <span lang="en">/ Available in</span></th></tr></thead>
+    <tbody>
+    <tr><th scope="row"><code>/antigravity-guide</code></th><td><code>[question]</code></td><td>공식 문서를 바탕으로 Antigravity 사용법·설정 질문에 답합니다.<span class="en" lang="en">Answers questions about using and configuring Antigravity from the official documentation.</span></td><td>App, CLI</td></tr>
+    <tr><th scope="row"><code>/agy-customizations</code></th><td><code>[request]</code></td><td>규칙·스킬·플러그인·훅·MCP 서버를 만들거나 고치도록 커스터마이징 레퍼런스를 불러옵니다.<span class="en" lang="en">Loads the customization reference so the agent can create, fix, or explain rules, skills, plugins, hooks, and MCP servers.</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/mcp-app-development</code></th><td>—</td><td>MCP App 플러그인 개발 가이드를 불러옵니다.<span class="en" lang="en">Loads the MCP Apps development guide for building, theming, packaging, and debugging MCP App plugins.</span></td><td>App</td></tr>
+    <tr><th scope="row"><code>/plugin</code></th><td><code>[install|uninstall|enable|disable|list]</code><br>별칭: <code>/plugins</code></td><td>플러그인을 관리하고 Marketplace를 탐색합니다. CLI에서는 <code>install</code>·<code>uninstall</code>·<code>enable</code>·<code>disable</code>·<code>list</code>를 인라인으로 실행할 수 있습니다.<span class="en" lang="en">Manages plugins and browses the Marketplace. In the CLI, <code>install</code>, <code>uninstall</code>, <code>enable</code>, <code>disable</code>, and <code>list</code> run inline.</span></td><td>App, CLI, IDE 확장</td></tr>
+    <tr><th scope="row"><code>/theme</code></th><td><code>[scheme]</code></td><td>테마 플러그인을 만들고 커스터마이징하거나(App), 색상 스킴을 전환·관리합니다(CLI: <code>import</code>·<code>new</code>·<code>delete</code> 지원).<span class="en" lang="en">Creates and customizes theme plugins (App); switches and manages color schemes (CLI: <code>import</code>, <code>new</code>, <code>delete</code> supported).</span></td><td>App, CLI</td></tr>
+    <tr><th scope="row"><code>/compact</code></th><td><code>[message]</code></td><td>대화를 체크포인트로 요약해 컨텍스트 창을 확보합니다.<span class="en" lang="en">Summarizes the conversation into a checkpoint to free up context window space.</span></td><td>App, CLI</td></tr>
+    <tr><th scope="row"><code>/usage</code></th><td>별칭: <code>/quota</code></td><td>모델 쿼터 사용량을 표시합니다.<span class="en" lang="en">Shows how much of your model quota you have used.</span></td><td>CLI, IDE 확장(JetBrains·Android Studio·Zed·Xcode)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="cli">
+  <h2>3. CLI(TUI) 명령어 <span class="en-i" lang="en">CLI (TUI) commands</span></h2>
+  <p>CLI 레퍼런스에 수록된 추가 명령어입니다. 별도 표기가 없으면 CLI(TUI)에서 사용합니다. (1·2장과 겹치는 항목은 제외)<span class="en" lang="en">Additional commands from the CLI reference. Unless noted otherwise, they are used in the CLI (TUI). Items already in sections 1 and 2 are omitted.</span></p>
+  <div class="tablewrap"><table>
+    <caption class="sr-only">3. CLI(TUI) 명령어</caption>
+    <thead><tr><th scope="col">명령어 <span lang="en">/ Command</span></th><th scope="col">인자 / 별칭 <span lang="en">/ Arguments / aliases</span></th><th scope="col">설명 <span lang="en">/ Description</span></th></tr></thead>
+    <tbody>
+    <tr><th scope="row"><code>/help</code></th><td>—</td><td>도움말 패널 열기<span class="en" lang="en">Open the help panel.</span></td></tr>
+    <tr><th scope="row"><code>/model</code></th><td><code>[&lt;model&gt; &lt;prompt&gt;]</code></td><td>추론 모델 선택(세션 간 유지) · 인자 지정 시 기본값을 바꾸지 않고 1회 실행<span class="en" lang="en">Choose the reasoning model (persists across sessions); with arguments, runs one prompt on that model without changing the default.</span></td></tr>
+    <tr><th scope="row"><code>/effort</code></th><td><code>[level]</code></td><td>추론 노력 수준 설정/조회 (속도 ↔ 깊이)<span class="en" lang="en">Set or inspect the reasoning effort level (speed vs. depth).</span></td></tr>
+    <tr><th scope="row"><code>/thinking</code></th><td><code>[on|off]</code></td><td>모델 사고 과정 스트리밍 표시 토글<span class="en" lang="en">Toggle streaming display of the model's thinking.</span></td></tr>
+    <tr><th scope="row"><code>/clear</code></th><td>별칭: <code>/new</code></td><td>터미널을 지우고 대화 컨텍스트 초기화<span class="en" lang="en">Clear the terminal and reset conversation context.</span></td></tr>
+    <tr><th scope="row"><code>/resume</code></th><td><code>[id]</code><br>별칭: <code>/switch</code>, <code>/conversation</code></td><td>과거 대화 선택기 열기 (세션 ID 또는 고유 접두사 지정 시 바로 열기)<span class="en" lang="en">Open the conversation picker; pass a session ID or unique prefix to open one directly.</span></td></tr>
+    <tr><th scope="row"><code>/rewind</code></th><td>별칭: <code>/undo</code></td><td>이전 메시지 시점으로 대화 기록과 파일 변경 사항 되돌리기<span class="en" lang="en">Roll back conversation history and file changes to a previous message.</span></td></tr>
+    <tr><th scope="row"><code>/fork</code></th><td><code>[project_id]</code><br>별칭: <code>/branch</code></td><td>대화를 새 세션으로 분기<span class="en" lang="en">Branch the conversation into a new session.</span></td></tr>
+    <tr><th scope="row"><code>/rename</code></th><td><code>&lt;name&gt;</code></td><td>현재 세션 이름 변경<span class="en" lang="en">Rename the current session.</span></td></tr>
+    <tr><th scope="row"><code>/context</code></th><td>—</td><td>컨텍스트 창 사용량 패널<span class="en" lang="en">Open the context window usage panel.</span></td></tr>
+    <tr><th scope="row"><code>/diff</code></th><td>—</td><td>워크스페이스 변경·커밋 이력·에이전트 턴을 보는 인터랙티브 diff 뷰어<span class="en" lang="en">Interactive diff viewer for workspace changes, commit history, and agent turns.</span></td></tr>
+    <tr><th scope="row"><code>/artifact</code></th><td>—</td><td>Artifact Review 패널 열기<span class="en" lang="en">Open the Artifact Review panel.</span></td></tr>
+    <tr><th scope="row"><code>/copy</code></th><td><code>[n|btw]</code></td><td>마지막(또는 n번째 최근) 응답 / 최근 <code>/btw</code> 답변 복사<span class="en" lang="en">Copy the last response, the n-th most recent, or the latest <code>/btw</code> answer.</span></td></tr>
+    <tr><th scope="row"><code>/open</code></th><td><code>&lt;path&gt;</code></td><td>경로를 기본 시스템 에디터로 열기<span class="en" lang="en">Open a path in the default system editor.</span></td></tr>
+    <tr><th scope="row"><code>/add-dir</code></th><td><code>&lt;path&gt;</code></td><td>활성 워크스페이스에 디렉터리 추가<span class="en" lang="en">Add a directory to the active workspace.</span></td></tr>
+    <tr><th scope="row"><code>/projects</code></th><td>—</td><td>로컬/클라우드 프로젝트 생성·편집<span class="en" lang="en">Create and edit local or cloud projects.</span></td></tr>
+    <tr><th scope="row"><code>/agents</code></th><td>—</td><td>Agent Manager: 커스텀 에이전트 전환, 백그라운드 서브에이전트 모니터링<span class="en" lang="en">Agent Manager: switch custom agents and monitor background subagents.</span></td></tr>
+    <tr><th scope="row"><code>/tasks</code></th><td>—</td><td>백그라운드 셸 로그를 보는 Task Manager<span class="en" lang="en">Task Manager for background shell logs.</span></td></tr>
+    <tr><th scope="row"><code>/skills</code></th><td><code>[reload]</code></td><td>로드된 스킬 탐색 (<code>/skills reload</code>로 디스크에서 다시 로드)<span class="en" lang="en">Browse loaded skills (<code>/skills reload</code> reloads them from disk).</span></td></tr>
+    <tr><th scope="row"><code>/hooks</code></th><td>—</td><td>활성 스크립트 훅 조회<span class="en" lang="en">Browse active script hooks.</span></td></tr>
+    <tr><th scope="row"><code>/mcp</code></th><td>—</td><td>MCP 서버 매니저<span class="en" lang="en">Open the MCP server manager.</span></td></tr>
+    <tr><th scope="row"><code>/permissions</code></th><td>—</td><td>에이전트 도구 권한 규칙을 관리하는 인터랙티브 패널<span class="en" lang="en">Interactive panel for managing the agent's tool permission rules.</span></td></tr>
+    <tr><th scope="row"><code>/config</code></th><td>별칭: <code>/settings</code></td><td>설정 편집기<span class="en" lang="en">Open the Settings Editor.</span></td></tr>
+    <tr><th scope="row"><code>/keybindings</code></th><td>—</td><td>단축키 편집기<span class="en" lang="en">Open the Keyboard Shortcut Editor.</span></td></tr>
+    <tr><th scope="row"><code>/statusline</code></th><td>—</td><td>상태 표시줄 커스터마이징 오버레이 열기 (켜기/끄기·설정)<span class="en" lang="en">Open the status bar customization overlay (toggle and configure).</span></td></tr>
+    <tr><th scope="row"><code>/title</code></th><td><code>[on|off]</code></td><td>터미널 창 제목 실시간 갱신 토글<span class="en" lang="en">Toggle live terminal window title updates.</span></td></tr>
+    <tr><th scope="row"><code>/migrate-agent-settings</code></th><td>—</td><td>다른 코딩 에이전트 도구의 설정을 하나의 플러그인으로 이전<span class="en" lang="en">Migrate settings from other coding agent tools into a single plugin.</span></td></tr>
+    <tr><th scope="row"><code>/remote-control</code></th><td><code>[on|off]</code></td><td>세션의 Remote Control 토글<span class="en" lang="en">Toggle Remote Control for the session.</span></td></tr>
+    <tr><th scope="row"><code>/credentials</code></th><td><code>[list|delete &lt;id&gt;]</code><br>별칭: <code>/creds</code></td><td>Remote Agents 세션용 클라우드 자격 증명·시크릿 관리<span class="en" lang="en">Manage cloud credentials and secrets for Remote Agents sessions.</span></td></tr>
+    <tr><th scope="row"><code>/credits</code></th><td>—</td><td>남은 AI 크레딧과 구매 링크<span class="en" lang="en">View remaining AI credits, with links to buy more.</span></td></tr>
+    <tr><th scope="row"><code>/changelog</code></th><td>—</td><td>릴리스 노트 열기 (헤드리스 모드에서는 출력)<span class="en" lang="en">Open the release notes (printed in headless mode).</span></td></tr>
+    <tr><th scope="row"><code>/feedback</code></th><td>—</td><td>피드백 패널<span class="en" lang="en">Open the feedback panel.</span></td></tr>
+    <tr><th scope="row"><code>/logout</code></th><td>—</td><td>프로필 연결 해제 및 토큰 삭제<span class="en" lang="en">Disconnect the profile and purge tokens.</span></td></tr>
+    <tr><th scope="row"><code>/exit</code></th><td>별칭: <code>/quit</code></td><td>TUI 종료<span class="en" lang="en">Close the TUI and return to the shell.</span></td></tr>
+    <tr><th scope="row"><code>/codesearch</code></th><td>별칭: <code>/cs</code>, <code>/search</code></td><td><span class="tag rm">제거됨</span> 제거 안내만 출력 (대신 에이전트에게 워크스페이스 검색 요청)<span class="en" lang="en">Removed; prints only a removal notice (ask the agent to search the workspace instead).</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="custom">
+  <h2>4. 스킬·커스텀 슬래시 명령어 <span class="en-i" lang="en">Skills &amp; custom slash commands</span></h2>
+  <ul>
+    <li>사용자/워크스페이스/설치된 플러그인의 스킬은 <code>/&lt;skill-name&gt;</code> 형태로 <code>/</code> 메뉴에 나타납니다. 플러그인 스킬에는 <code>/&lt;plugin&gt;:&lt;skill&gt;</code> 접두사가 붙지 않습니다.<span class="en" lang="en">User, workspace, and installed plugin skills appear in the <code>/</code> menu as <code>/&lt;skill-name&gt;</code>. Plugin skills do not use a <code>/&lt;plugin&gt;:&lt;skill&gt;</code> prefix.</span></li>
+    <li><code>/&lt;skill-name&gt;</code>을 실행하면 에이전트가 해당 스킬의 <code>SKILL.md</code>를 따릅니다.<span class="en" lang="en">Running <code>/&lt;skill-name&gt;</code> directs the agent to follow that skill's <code>SKILL.md</code>.</span></li>
+    <li>스킬은 내장 시스템 명령어나 <code>/plugin</code>을 덮어쓸 수 없습니다.<span class="en" lang="en">Skills cannot override built-in system commands or <code>/plugin</code>.</span></li>
+    <li><code>SKILL.md</code> 프런트매터에 <code>disable-slash-command: true</code>를 두면 메뉴에서는 숨기고 에이전트는 계속 사용할 수 있습니다.<span class="en" lang="en">Set <code>disable-slash-command: true</code> in the <code>SKILL.md</code> frontmatter to hide a skill from the menu while keeping it available to the agent.</span></li>
+    <li>워크스페이스의 <code>.agents/</code>(skills·rules) 폴더와 설치된 플러그인의 스킬·규칙은 App과 CLI가 함께 인식합니다. 전역 위치 중 <code>~/.gemini/config/skills/</code>, <code>~/.agents/skills/</code>(우선순위: <code>~/.gemini/config/skills/</code> &gt; <code>~/.agents/skills/</code>), <code>~/.gemini/config/rules/</code> 및 <code>AGENTS.md</code>·<code>GEMINI.md</code>는 공통으로 사용되며, <code>~/.gemini/antigravity-cli/skills/</code>와 <code>~/.gemini/skills/</code>는 CLI에서만 인식합니다. 워크스페이스의 상위 폴더(저장소 루트까지)에 있는 <code>.agents/skills/</code>와 플러그인 폴더(<code>~/.gemini/config/plugins/&lt;plugin&gt;/skills/</code>)의 스킬도 인식하며, 하위 호환을 위해 <code>.agent/skills/</code>도 읽습니다. 자세한 내용은 공식 <a href="https://antigravity.google/docs/skills">Agent skills</a>, <a href="https://antigravity.google/docs/rules">Rules</a> 문서를 참고하세요.<span class="en" lang="en">The workspace <code>.agents/</code> (skills, rules) folder and installed plugins' skills and rules are recognized by both the App and the CLI. Among global locations, <code>~/.gemini/config/skills/</code> and <code>~/.agents/skills/</code> (in that priority order), <code>~/.gemini/config/rules/</code>, and <code>AGENTS.md</code> / <code>GEMINI.md</code> are shared; <code>~/.gemini/antigravity-cli/skills/</code> and <code>~/.gemini/skills/</code> are CLI-only. Skills in <code>.agents/skills/</code> of parent folders (up to the repository root) and in plugin folders (<code>~/.gemini/config/plugins/&lt;plugin&gt;/skills/</code>) are also recognized, and <code>.agent/skills/</code> is read for backward compatibility. See the official Agent skills and Rules docs.</span></li>
+    <li>헤드리스(<code>-p</code>/<code>--print</code>) 모드에서는 <code>--disable-slash-commands</code> 플래그(또는 <code>disableSlashCommands</code> 설정)로 슬래시 명령어·스킬 확장을 끌 수 있습니다. 이 경우 <code>/</code>로 시작하는 프롬프트가 입력 그대로 전송됩니다.<span class="en" lang="en">In headless (<code>-p</code>/<code>--print</code>) mode, the <code>--disable-slash-commands</code> flag (or the <code>disableSlashCommands</code> setting) turns off slash-command and skill expansion; prompts starting with <code>/</code> are then sent as typed.</span></li>
+  </ul>
+  <p class="note">참고: <code>antigravity-kit</code>(vudovn/antigravity-kit) 등의 <code>/brainstorm</code>, <code>/create</code>, <code>/debug</code>, <code>/deploy</code> 같은 명령어는 서드파티 프로젝트가 제공하는 것으로 Google 내장 명령어가 아닙니다. antigravity-kit에도 이름이 같은 <code>/plan</code>이 있지만, 내장 <code>/plan</code>과는 다릅니다.<span class="en" lang="en">Note: commands such as <code>/brainstorm</code>, <code>/create</code>, <code>/debug</code>, and <code>/deploy</code> from <code>antigravity-kit</code> (vudovn/antigravity-kit) come from a third-party project and are not Google built-ins. That kit also has a <code>/plan</code> with the same name, which differs from the built-in <code>/plan</code>.</span></p>
+</section>
+
+<section id="keys">
+  <h2>5. 주요 단축키 (CLI) <span class="en-i" lang="en">Key shortcuts (CLI)</span></h2>
+  <div class="tablewrap"><table>
+    <caption class="sr-only">5. 주요 단축키 (CLI)</caption>
+    <thead><tr><th scope="col">키 <span lang="en">/ Key</span></th><th scope="col">동작 <span lang="en">/ Action</span></th></tr></thead>
+    <tbody>
+    <tr><th scope="row"><code>Esc</code></th><td>패널 닫기, 스트림 중단, 빈 프롬프트 지우기 · 두 번: 내용이 있는 프롬프트 지우기, 빈 프롬프트·에이전트 유휴 상태에서는 트랜스크립트 모드(전체 화면) 또는 채팅 되감기 선택기(인라인 모드)<span class="en" lang="en">Close panels, halt streams, or clear an empty prompt. Press twice: clear a non-empty prompt; on an empty, idle prompt, open transcript mode (full screen) or the rewind picker (inline mode).</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+C</code></th><td>현재 턴 중단 (대기 중 두 번 누르면 종료)<span class="en" lang="en">Interrupt the current turn (press twice when idle to exit).</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+D</code></th><td>빈 프롬프트에서 종료 (내용이 있으면 앞으로 삭제)<span class="en" lang="en">Exit when the prompt is empty (forward delete when it is not).</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+L</code></th><td>화면 지우기/새로고침<span class="en" lang="en">Clear and refresh the screen.</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+B</code></th><td>두 번: 실행 중인 셸 명령을 백그라운드로<span class="en" lang="en">Twice: send the running shell command to the background.</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+Z</code></th><td>일시 중단 (macOS/Linux, <code>fg</code>로 재개)<span class="en" lang="en">Suspend (macOS/Linux; resume with <code>fg</code>).</span></td></tr>
+    <tr><th scope="row"><code>Enter</code> / <code>Shift+Enter</code>, <code>Ctrl+J</code>, <code>Alt+Enter</code></th><td>전송 / 줄바꿈<span class="en" lang="en">Submit / insert a newline.</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+A</code> / <code>Ctrl+E</code></th><td>줄 처음/끝으로<span class="en" lang="en">Jump to start / end of line.</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+_</code> (<code>Ctrl+Shift+-</code>) / <code>Ctrl+Shift+Z</code></th><td>실행 취소 / 다시 실행<span class="en" lang="en">Undo / redo.</span></td></tr>
+    <tr><th scope="row"><code>Shift+Tab</code></th><td>실행 모드 순환<span class="en" lang="en">Cycle execution modes.</span></td></tr>
+    <tr><th scope="row"><code>Alt+M</code></th><td>에이전트 작업 중: 이 메시지를 기본 설정과 반대 방식으로 전송 (기본이 즉시 전송이면 대기열에 추가, 대기열이면 즉시 전송)<span class="en" lang="en">While the agent is working: send this message the opposite way from your Queued Messages setting (queue it if the default is send now; send now if the default is queue).</span></td></tr>
+    <tr><th scope="row"><code>Tab</code></th><td>하이라이트된 슬래시 명령어 자동완성 확정 · 목록/탭 전환<span class="en" lang="en">Confirm the highlighted slash-command autofill; switch lists/tabs.</span></td></tr>
+    <tr><th scope="row"><code>?</code></th><td>단축키 목록 열기<span class="en" lang="en">Open the shortcut list.</span></td></tr>
+    <tr><th scope="row"><code>!</code></th><td>인라인 bash 모드 토글<span class="en" lang="en">Toggle inline bash mode.</span></td></tr>
+    <tr><th scope="row"><code>@</code></th><td>파일·디렉터리 경로 자동완성<span class="en" lang="en">Autocomplete file and directory paths.</span></td></tr>
+    <tr><th scope="row"><code>↑</code> / <code>↓</code></th><td>프롬프트 기록·목록 이동<span class="en" lang="en">Move through prompt history / lists.</span></td></tr>
+    <tr><th scope="row"><code>PgUp</code> / <code>PgDn</code></th><td>한 페이지 스크롤<span class="en" lang="en">Scroll one page.</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+O</code></th><td>도구 추론 출력 펼치기/접기<span class="en" lang="en">Expand or collapse tool reasoning output.</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+R</code></th><td>Artifact Review 패널 열기<span class="en" lang="en">Open the Artifact Review panel.</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+G</code></th><td>프롬프트를 외부 에디터에서 편집<span class="en" lang="en">Edit the prompt in an external editor.</span></td></tr>
+    <tr><th scope="row"><code>Ctrl+V</code></th><td>미디어/클립보드 붙여넣기<span class="en" lang="en">Paste media or clipboard content.</span></td></tr>
+    <tr><th scope="row"><code>Alt+J</code> / <code>Ctrl+K</code></th><td>확인 대기 중인 서브에이전트로 이동 / 대기 중인 작업 승인<span class="en" lang="en">Focus the next subagent awaiting confirmation / approve the pending subagent action.</span></td></tr>
+    <tr><th scope="row"><code>Alt+S</code> / <code>Alt+X</code></th><td>스웜 라이브 보드(<code>/swarm board</code>) 열기 / 완료된 스웜 상태 줄 닫기<span class="en" lang="en">Open the live swarm board (<code>/swarm board</code>) / dismiss a finished swarm's status row.</span></td></tr>
+    <tr><th scope="row"><code>F2</code> / <code>F4</code></th><td><code>/resume</code>에서 대화 이름 변경 / 삭제<span class="en" lang="en">In <code>/resume</code>: rename / delete a conversation.</span></td></tr>
+    <tr><th scope="row"><code>F5</code></th><td>음성 받아쓰기 시작/중지<span class="en" lang="en">Start/stop voice dictation.</span></td></tr>
+    <tr><th scope="row"><code>F6</code>, <code>Shift+F6</code>, <code>F7</code></th><td>라이브 음성 통화 시작·음소거 / 음소거 토글 / 통화 종료<span class="en" lang="en">Start a live voice call or toggle mute / toggle mute / end the call.</span></td></tr>
+    <tr><th scope="row"><code>y</code> / <code>n</code> / <code>Shift+A</code></th><td>도구·명령·아티팩트 승인 / 거부 / 모든 아티팩트 승인(Artifact Review 패널)<span class="en" lang="en">Approve / reject a tool, command, or artifact / approve all artifacts in the Review panel.</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">macOS에서는 <code>Alt</code> 키가 <code>Option</code> 키에 해당합니다.<span class="en" lang="en">On macOS, the <code>Alt</code> key corresponds to <code>Option</code>.</span></p>
+</section>
+
+</main>
+<footer>
+  <p>출처: <a href="https://antigravity.google/docs/slash-commands/">Slash commands overview</a> · <a href="https://antigravity.google/docs/cli/reference">CLI commands</a> · <a href="https://antigravity.google/docs/cheatsheet/">Commands and keyboard shortcuts cheat sheet</a> · <a href="https://antigravity.google/docs/skills">Agent skills</a> · <a href="https://antigravity.google/docs/rules">Rules</a> (공식 문서).
+  명령어는 버전·요금제·실행 환경에 따라 달라질 수 있으므로 최신 목록은 CLI에서 <code>/help</code>로 확인하세요.<span class="en" lang="en">Sources: official Antigravity documentation. Commands may vary by version, plan, and environment; run <code>/help</code> in the CLI for the latest list.</span></p>
+</footer>
+</body>
+</html>
